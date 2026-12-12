@@ -101,7 +101,7 @@ label{display:block;font-size:13px;color:#888;margin:16px 0 6px}
 <!-- SESSION -->
 <div id="session" class="view">
   <div class="head"><button class="btn ghost" data-go="history">‹ Назад</button><h2 class="grow" id="sesTitle"></h2><button class="btn ghost" id="delBtn">Удалить</button></div>
-  <div class="scroll"><div class="item muted" id="sesMeta"></div><div class="transcript" id="sesText"></div></div>
+  <div class="scroll"><div class="item muted" id="sesMeta"></div><div style="padding:12px 20px 4px"><button class="btn primary" id="contBtn" style="width:100%">Продолжить запись в этот просмотр</button></div><div class="transcript" id="sesText"></div></div>
 </div>
 
 <!-- WORDS -->
@@ -282,39 +282,46 @@ function elevenEngine(rate, title, cb) {
 }
 
 /* ---------- live session ---------- */
-let ses = null, engine = null, full = '', partial = '', paused = false, dirty = false, timers = [], wake = null;
+let ses = null, engine = null, full = '', partial = '', paused = false, dirty = false, timers = [], wake = null, runStart = 0, baseDur = 0;
 
 async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => { if (ses && document.visibilityState === 'visible') { keepAwake(); audio?.ctx.resume(); } });
 
-$('#startBtn').onclick = async () => {
+$('#startBtn').onclick = () => startLive(null);
+$('#contBtn').onclick = () => openSes && startLive(openSes);
+
+// Starts a new viewing, or continues recording into an existing one when `existing` is given.
+async function startLive(existing) {
+  const say = m => { if (existing) alert(m); else $('#homeMsg').textContent = m; };
   const eng = cfg.get('engine', 'soniox');
-  if (!cfg.get(eng, '')) { $('#homeMsg').textContent = 'Сначала вставь ключ ' + (eng === 'soniox' ? 'Soniox' : 'ElevenLabs') + ' в настройках.'; return; }
+  if (!cfg.get(eng, '')) return say('Сначала вставь ключ ' + (eng === 'soniox' ? 'Soniox' : 'ElevenLabs') + ' в настройках.');
   $('#homeMsg').textContent = '';
-  const title = $('#title').value.trim();
-  full = ''; partial = ''; paused = false; $('#subsIn').innerHTML = ''; $('#err').textContent = '';
-  setStatus('wait'); go('live');
+  const title = existing ? existing.title : $('#title').value.trim();
+  const prev = existing ? existing.text.replace(/\s+$/, '') : '';
+  full = prev ? prev + '\n' : ''; partial = ''; paused = false; $('#err').textContent = '';
+  setStatus('wait'); go('live'); renderLive();
   let rate;
   try { rate = await startAudio(buf => engine && engine.send(buf)); }
-  catch (e) { go('home'); $('#homeMsg').textContent = 'Нет доступа к микрофону: ' + e.message; return; }
-  ses = { id: Date.now(), title: title || 'Без названия', start: Date.now(), end: Date.now(), engine: eng, text: '' };
+  catch (e) { go(existing ? 'session' : 'home'); return say('Нет доступа к микрофону: ' + e.message); }
+  ses = existing ? { ...existing, engine: eng } : { id: Date.now(), title: title || 'Без названия', start: Date.now(), end: Date.now(), engine: eng, text: '', dur: 0 };
+  baseDur = ses.dur ?? (ses.end - ses.start); runStart = Date.now();
   const cb = {
     update(fin, non) { if (fin) { full += fin; dirty = true; } partial = non; if (!paused) renderLive(); },
     status: setStatus,
     error(msg, fatal) { $('#err').textContent = msg; if (fatal) setStatus('off'); },
   };
-  engine = (eng === 'eleven' ? elevenEngine : sonioxEngine)(rate, title, cb);
+  engine = (eng === 'eleven' ? elevenEngine : sonioxEngine)(rate, title === 'Без названия' ? '' : title, cb);
   engine.start(); keepAwake();
   timers = [setInterval(saveSession, 5000), setInterval(tick, 1000)]; tick();
-};
+}
 
 function setStatus(s) {
   $('#dot').className = 'dot ' + (s === 'live' ? 'live' : s === 'wait' ? 'wait' : '');
   $('#status').textContent = s === 'live' ? (paused ? 'пауза' : 'слушаю') : s === 'wait' ? 'подключение…' : 'остановлено';
   if (s === 'live') $('#err').textContent = '';
 }
-function tick() { if (!ses) return; const t = Math.floor((Date.now() - ses.start) / 1000); $('#timer').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-async function saveSession() { if (!ses || !dirty) return; dirty = false; ses.text = full; ses.end = Date.now(); await put('sessions', ses); }
+function tick() { if (!ses) return; const t = Math.floor((baseDur + Date.now() - runStart) / 1000); $('#timer').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+async function saveSession() { if (!ses || !dirty) return; dirty = false; ses.text = full; ses.end = Date.now(); ses.dur = baseDur + Date.now() - runStart; await put('sessions', ses); }
 
 $('#stopBtn').onclick = async () => {
   if (!ses) return go('home');
@@ -408,7 +415,7 @@ const fmtDate = t => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month
 async function renderHistory() {
   const list = (await all('sessions')).sort((a, b) => b.start - a.start);
   $('#histList').innerHTML = list.length ? list.map(s =>
-    `<div class="item" data-id="${s.id}"><b>${esc(s.title)}</b><div class="ctx">${fmtDate(s.start)} · ${Math.max(1, Math.round((s.end - s.start) / 60000))} мин</div></div>`).join('')
+    `<div class="item" data-id="${s.id}"><b>${esc(s.title)}</b><div class="ctx">${fmtDate(s.start)} · ${Math.max(1, Math.round((s.dur ?? s.end - s.start) / 60000))} мин</div></div>`).join('')
     : '<div class="item muted">Пока пусто. Просмотры появятся здесь.</div>';
 }
 let openSes = null;
