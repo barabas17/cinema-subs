@@ -245,29 +245,38 @@ function sonioxEngine(rate, title, cb) {
 }
 
 function elevenEngine(rate, title, cb) {
-  let ws, stopped = false;
+  let ws, stopped = false, last = '';
   const key = cfg.get('eleven', '');
+  const again = () => { if (!stopped) { cb.status('wait'); setTimeout(open, 1200); } };
   async function open() {
+    if (stopped) return;
     try {
       const r = await fetch('https://api.elevenlabs.io/v1/single-use-token/realtime_scribe', { method: 'POST', headers: { 'xi-api-key': key } });
-      if (!r.ok) throw new Error('токен не выдан (' + r.status + ')');
-      const { token } = await r.json();
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        cb.error('ElevenLabs: ' + (j.detail?.message || 'ошибка ' + r.status), r.status < 500 && r.status !== 429);
+        if (r.status < 500 && r.status !== 429) stopped = true;
+        return again();
+      }
+      if (stopped) return;
+      const token = j.token;
       const q = new URLSearchParams({ model_id: 'scribe_v3_live', token, audio_format: 'pcm_' + rate, commit_strategy: 'vad' });
       const lang = cfg.get('lang', 'en'); if (lang) q.set('language_code', lang);
       ws = new WebSocket('wss://api.elevenlabs.io/v1/speech-to-text/realtime?' + q);
-    } catch (e) { stopped = true; cb.error('ElevenLabs: ' + e.message, true); return; }
+    } catch (e) { cb.error('ElevenLabs: нет связи, пробую ещё раз', false); return again(); }
     ws.onopen = () => cb.status('live');
     ws.onmessage = e => {
       const m = JSON.parse(e.data), t = m.message_type;
-      if (t === 'partial_transcript') cb.update('', m.text || '');
-      else if (t === 'committed_transcript' || t === 'committed_transcript_with_timestamps') cb.update(m.text ? ' ' + m.text.trim() + '\n' : '', '');
+      if (t === 'partial_transcript') { last = m.text ? ' ' + m.text.trim() : ''; cb.update('', last); }
+      else if (t === 'committed_transcript' || t === 'committed_transcript_with_timestamps') { last = ''; cb.update(m.text ? ' ' + m.text.trim() + '\n' : '', ''); }
       else if (m.error) {
         const fatal = ['auth_error', 'quota_exceeded', 'unaccepted_terms', 'invalid_request'].includes(t);
         if (fatal) stopped = true;
         cb.error('ElevenLabs: ' + m.error, fatal);
       }
     };
-    ws.onclose = () => { if (!stopped) { cb.status('wait'); setTimeout(open, 1200); } };
+    // A dropped connection never commits the current line, so keep what was already on screen.
+    ws.onclose = () => { if (!stopped) { if (last) cb.update(last + '\n', ''); last = ''; again(); } };
   }
   return {
     start: open,
@@ -282,7 +291,7 @@ function elevenEngine(rate, title, cb) {
 }
 
 /* ---------- live session ---------- */
-let ses = null, engine = null, full = '', partial = '', paused = false, dirty = false, timers = [], wake = null, runStart = 0, baseDur = 0;
+let ses = null, engine = null, full = '', partial = '', paused = false, dirty = false, timers = [], wake = null, runStart = 0, baseDur = 0, shown = '';
 
 async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => { if (ses && document.visibilityState === 'visible') { keepAwake(); audio?.ctx.resume(); } });
@@ -317,7 +326,7 @@ async function startLive(existing) {
 
 function setStatus(s) {
   $('#dot').className = 'dot ' + (s === 'live' ? 'live' : s === 'wait' ? 'wait' : '');
-  $('#status').textContent = s === 'live' ? (paused ? 'пауза' : 'слушаю') : s === 'wait' ? 'подключение…' : 'остановлено';
+  $('#status').textContent = s === 'live' ? (paused ? 'пауза' : 'слушаю') + (ses ? ' · ' + (ses.engine === 'eleven' ? 'ElevenLabs' : 'Soniox') : '') : s === 'wait' ? 'подключение…' : 'остановлено';
   if (s === 'live') $('#err').textContent = '';
 }
 function tick() { if (!ses) return; const t = Math.floor((baseDur + Date.now() - runStart) / 1000); $('#timer').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
@@ -344,6 +353,7 @@ function wordsHTML(text, offset, cls) {
 }
 const TAIL = 500;
 function renderLive() {
+  shown = full + partial;
   let from = Math.max(0, full.length - TAIL);
   if (from) { const sp = full.indexOf(' ', from); from = sp < 0 ? from : sp + 1; }
   $('#subsIn').innerHTML = wordsHTML(full.slice(from), from, '') + wordsHTML(partial, full.length, ' p');
@@ -370,7 +380,7 @@ function onWordTap(e, text, sessionId) {
 $('#subs').addEventListener('click', e => {
   if (!e.target.closest('.w')) return;
   if (!paused) { paused = true; setStatus('live'); }
-  onWordTap(e, full + partial, ses?.id);
+  onWordTap(e, shown, ses?.id);
 });
 $('#sesText').addEventListener('click', e => onWordTap(e, openSes?.text || '', openSes?.id));
 
