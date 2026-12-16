@@ -12,45 +12,83 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
+:root{--bg:#f1f3fb;--card:#fff;--ink:#0d1226;--dim:#666d85;--line:#dfe3f1;--field:#fff;--accent:#2b5cff;--dock:#2450f0;--dock2:#173bc4;--trans:#2450f0;--note:#8a5f00}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d17;--card:#151a29;--ink:#eceffa;--dim:#8d95ad;--line:#242b40;--field:#1b2133;--accent:#3f6bff;--dock:#1a38ad;--dock2:#122a86;--trans:#8ba6ff;--note:#d0a657}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:#d6d6d6;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
-.view{display:none;height:100%;flex-direction:column}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,.start,.dk,.film b{font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+.view{display:none;height:100%;flex-direction:column;background:var(--bg)}
 .view.on{display:flex}
-.pad{padding:20px}
-h1{font-size:28px;margin:8px 0 4px;color:#fff;letter-spacing:-.02em}
-h2{font-size:20px;margin:0;color:#fff}
-.muted{color:#777;font-size:14px}
-.btn{border:0;border-radius:14px;padding:14px 18px;background:#1b1b1d;color:#e8e8e8;font-weight:600}
-.btn.primary{background:#2f6bff;color:#fff}
-.btn.big{font-size:20px;padding:20px;width:100%}
-.btn.ghost{background:transparent;color:#8a8a8a;padding:10px 12px}
-input[type=text],input[type=password],select{width:100%;background:#141416;border:1px solid #2a2a2d;border-radius:12px;padding:13px 14px;color:#eee;outline:none;-webkit-appearance:none}
-label{display:block;font-size:13px;color:#888;margin:16px 0 6px}
+.pad{padding:20px 20px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-size:22px;margin:0;font-weight:700}
+h2{font-size:20px;margin:0}
+.muted{color:var(--dim);font-size:15px;line-height:1.4}
+.btn{border:0;border-radius:16px;padding:14px 18px;background:var(--line);color:var(--ink);font-weight:600;min-height:48px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.wide{width:100%}
+.btn.ghost{background:transparent;color:var(--dim)}
+input[type=text],input[type=password],select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;color:var(--ink);-webkit-appearance:none}
+input[type=range]{accent-color:var(--accent)}
+label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 .row{display:flex;gap:10px;align-items:center}
 .grow{flex:1;min-width:0}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
-.tabs{display:flex;gap:8px;margin-top:14px}
-.tabs .btn{flex:1;padding:14px 6px;font-size:15px}
-.head{display:flex;align-items:center;gap:8px;padding:10px 12px}
-.item{padding:14px 20px;border-bottom:1px solid #161618}
-.item b{color:#eee;font-weight:600}
-.item .tr{color:#7fa6ff}
-.item .ctx{color:#777;font-size:14px;margin-top:4px}
+/* The bar is always blue: iOS draws a white clock over it. */
+.head{display:flex;align-items:center;gap:4px;min-height:52px;box-sizing:content-box;padding:env(safe-area-inset-top) 8px 0;background:var(--dock);color:#fff}
+.head .btn.ghost{color:#fff;padding:12px}
+.head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head h1{padding-left:12px}
+.item{padding:14px 20px;border-bottom:1px solid var(--line)}
+.item .tr{color:var(--trans)}
+.item .ctx{color:var(--dim);font-size:15px;margin-top:4px;line-height:1.4}
+.item .note{color:var(--note)}
 
-/* live */
-#live .bar{display:flex;align-items:center;gap:10px;padding:8px 14px;color:#555;font-size:13px}
+/* home */
+#histList{padding:18px 16px 24px}
+#histList h2{margin:0 4px 12px}
+.film{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:14px 14px 14px 18px;margin-bottom:10px}
+.film b{font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film .meta{color:var(--dim);font-size:14px;margin-top:2px}
+.film .snip{color:var(--dim);font-size:15px;line-height:1.35;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.film .open{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left}
+.film .cont{flex:none;border:0;border-radius:16px;background:var(--bg);color:var(--trans);width:88px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600}
+.empty{text-align:center;padding:56px 24px;color:var(--dim);line-height:1.45}
+.dock{background:var(--dock);border-radius:30px 30px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 14px)}
+.start{width:100%;border:0;border-radius:22px;background:#fff;color:#0d1226;min-height:72px;font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+.start svg{color:#2450f0}
+.start:active,.dk:active,.ctl .btn:active{opacity:.75}
+.dockRow{display:flex;gap:10px;margin-top:10px}
+.dk{flex:1;border:0;border-radius:20px;background:var(--dock2);color:#fff;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}
+.dk:disabled{background:transparent;border:1.5px dashed #ffffff59;color:#ffffffa6;cursor:default}
+
+/* name dialog: sits high so the keyboard does not cover it */
+#sheet{display:none;position:fixed;inset:0;background:#060a18b3;z-index:10;padding:calc(env(safe-area-inset-top) + 64px) 16px 0}
+#sheet.on{display:block}
+#sheet form{background:var(--card);border-radius:26px;padding:22px 18px 12px;max-width:460px;margin:0 auto}
+#sheet .muted{margin:6px 0 16px}
+#sheet .btn{margin-top:10px}
+
+/* live: always black, whatever the phone theme */
+#live{background:#000;color:#d6d6d6;padding-top:env(safe-area-inset-top)}
+#live .bar{display:flex;align-items:center;gap:10px;padding:12px 18px;color:#777;font-size:14px}
 .dot{width:8px;height:8px;border-radius:50%;background:#444}
 .dot.live{background:#c33}
-.dot.wait{background:#a80}
-#subs{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 22px}
-#subsIn,.transcript{font-weight:600;line-height:1.32;letter-spacing:-.01em;word-wrap:break-word}
+.dot.wait,.dot.held{background:#a80}
+#subs{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 14px}
+#subsIn,.transcript{font-weight:600;line-height:1.32;letter-spacing:-.01em;overflow-wrap:break-word}
 .w{border-radius:6px;padding:1px 0}
-.w.p{color:#5c5c5c}
-.w.sel{background:#2f6bff;color:#fff;box-shadow:0 0 0 3px #2f6bff}
-.brk{display:block;height:.45em}
+.w.p{opacity:.6}
+.w.sel{background:#2f6bff;color:#fff;opacity:1;box-shadow:0 0 0 3px #2f6bff}
+.brk{display:block;height:.4em}
 #err{color:#e06c5a;font-size:14px;padding:0 18px 8px}
+.ctl{display:flex;gap:10px;padding:8px 14px calc(env(safe-area-inset-bottom) + 12px)}
+.ctl .btn{display:flex;align-items:center;justify-content:center;gap:9px;background:#161719;color:#b9bbc2;min-height:56px;font-size:17px}
+.ctl #holdBtn{flex:2}.ctl #stopBtn{flex:1}
+.ctl #holdBtn.held{background:#2450f0;color:#fff}
 
 /* translation card */
 #card{display:none;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);background:#17181c;border:1px solid #2b2d34;border-radius:18px;padding:16px 16px 12px;z-index:5;box-shadow:0 12px 40px #000c}
@@ -61,47 +99,49 @@ label{display:block;font-size:13px;color:#888;margin:16px 0 6px}
 #cSent{font-size:14px;color:#8d8d93;border-top:1px solid #2b2d34;padding-top:8px}
 #cSentTr{font-size:16px;color:#d6d6d6;margin-top:4px}
 #card .row{margin-top:10px}
-.transcript{font-size:19px;font-weight:500;color:#cfcfcf;padding:6px 20px 30px}
+#card .btn.primary{background:#2f6bff}
+.transcript{font-size:19px;font-weight:500;color:var(--ink);padding:10px 20px calc(env(safe-area-inset-bottom) + 30px)}
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <div id="home" class="view on">
-  <div class="pad scroll">
-    <h1>Cinema Subs</h1>
-    <div class="muted">Живые субтитры. Тапни слово, чтобы перевести.</div>
-    <label>Что смотришь (необязательно, помогает распознавать имена)</label>
-    <input id="title" type="text" placeholder="Название фильма" autocomplete="off">
-    <div style="height:18px"></div>
-    <button class="btn primary big" id="startBtn">Начать</button>
-    <div id="homeMsg" class="muted" style="margin-top:12px"></div>
-    <div class="tabs">
-      <button class="btn" data-go="history">История</button>
-      <button class="btn" data-go="words">Слова</button>
-      <button class="btn" data-go="settings">Настройки</button>
+  <div class="head"><h1>Cinema Subs</h1></div>
+  <div class="scroll" id="histList"></div>
+  <div class="dock">
+    <button class="start" id="startBtn"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Начать</button>
+    <div class="dockRow">
+      <button class="dk" disabled><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg>Скоро</button>
+      <button class="dk" data-go="words"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8.5h6"/></svg>Слова</button>
+      <button class="dk" data-go="settings"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Настройки</button>
     </div>
   </div>
 </div>
 
-<!-- LIVE -->
-<div id="live" class="view">
-  <div class="bar"><span class="dot" id="dot"></span><span id="status" class="grow">подключение…</span><span id="timer">0:00</span>
-    <button class="btn ghost" id="stopBtn">Стоп</button></div>
-  <div id="err"></div>
-  <div id="subs"><div id="subsIn"></div></div>
+<!-- NAME DIALOG -->
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <form id="shForm">
+    <h2 id="shTitle">Что смотришь?</h2>
+    <div class="muted" id="shHint"></div>
+    <input id="title" type="text" placeholder="Название фильма" aria-label="Название фильма" autocomplete="off" enterkeyhint="go">
+    <button class="btn primary wide" type="submit" id="shOk">Начать</button>
+    <button class="btn ghost wide" type="button" id="shSkip">Пропустить</button>
+  </form>
 </div>
 
-<!-- HISTORY -->
-<div id="history" class="view">
-  <div class="head"><button class="btn ghost" data-go="home">‹ Назад</button><h2 class="grow">История</h2><button class="btn ghost" id="exportBtn">Экспорт</button></div>
-  <div class="scroll" id="histList"></div>
+<!-- LIVE -->
+<div id="live" class="view">
+  <div class="bar"><span class="dot" id="dot"></span><span id="status" class="grow">подключение…</span><span id="timer">0:00</span></div>
+  <div id="err"></div>
+  <div id="subs"><div id="subsIn"></div></div>
+  <div class="ctl"><button class="btn" id="holdBtn"></button><button class="btn" id="stopBtn">Стоп</button></div>
 </div>
 
 <!-- SESSION -->
 <div id="session" class="view">
-  <div class="head"><button class="btn ghost" data-go="history">‹ Назад</button><h2 class="grow" id="sesTitle"></h2><button class="btn ghost" id="delBtn">Удалить</button></div>
-  <div class="scroll"><div class="item muted" id="sesMeta"></div><div style="padding:12px 20px 4px"><button class="btn primary" id="contBtn" style="width:100%">Продолжить запись в этот просмотр</button></div><div class="transcript" id="sesText"></div></div>
+  <div class="head"><button class="btn ghost" data-go="home">‹ Назад</button><h2 class="grow" id="sesTitle"></h2><button class="btn ghost" id="delBtn">Удалить</button></div>
+  <div class="scroll"><div class="item muted" id="sesMeta"></div><div style="padding:14px 20px 4px"><button class="btn primary wide" id="contBtn">Продолжить этот фильм</button><button class="btn ghost wide" id="renBtn">Переименовать</button></div><div class="transcript" id="sesText"></div></div>
 </div>
 
 <!-- WORDS -->
@@ -113,7 +153,7 @@ label{display:block;font-size:13px;color:#888;margin:16px 0 6px}
 <!-- SETTINGS -->
 <div id="settings" class="view">
   <div class="head"><button class="btn ghost" data-go="home">‹ Назад</button><h2 class="grow">Настройки</h2></div>
-  <div class="pad scroll" style="padding-top:0">
+  <div class="pad scroll" style="padding-top:4px">
     <label>Движок распознавания</label>
     <select id="sEngine"><option value="soniox">Soniox (основной)</option><option value="eleven">ElevenLabs Scribe (для сравнения)</option></select>
     <label>Ключ Soniox</label><input id="sSoniox" type="password" autocomplete="off">
@@ -125,6 +165,7 @@ label{display:block;font-size:13px;color:#888;margin:16px 0 6px}
     <input id="sSize" type="range" min="18" max="54" step="1" style="width:100%">
     <label>Яркость текста</label>
     <select id="sDim"><option value="#e6e6e6">Яркий (дома)</option><option value="#a8a8a8">Средний</option><option value="#6e6e6e">Тёмный (кинозал)</option></select>
+    <button class="btn wide" id="exportBtn" style="margin-top:24px">Экспорт истории и слов</button>
     <p class="muted">Ключи хранятся только на этом телефоне и отправляются только в сами сервисы.</p>
   </div>
 </div>
@@ -172,7 +213,7 @@ const getOne = (s, k) => tx(s, 'readonly', o => o.get(k));
 function go(v) {
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
   hideCard();
-  if (v === 'history') renderHistory();
+  if (v === 'home') renderHistory();
   if (v === 'words') renderWords();
   if (v === 'settings') loadSettings();
 }
@@ -244,6 +285,17 @@ function sonioxEngine(rate, title, cb) {
   };
 }
 
+// ElevenLabs closes a phrase only on silence, which films rarely have, so one "phrase" can grow to a hundred words.
+// Asking it to commit sooner cuts words in half. The text is split into short lines here instead.
+function toLines(text) {
+  let out = '', n = 0;
+  for (const w of text.trim().split(/\s+/)) {
+    out += (n ? ' ' : out ? '\n' : '') + w; n++;
+    const end = /[.?!…]["'”’)]*$/.test(w) && !/^(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\.$/i.test(w);
+    if ((end && n >= 3) || (n >= 9 && /[,;:]["'”’]*$/.test(w))) n = 0;
+  }
+  return out;
+}
 function elevenEngine(rate, title, cb) {
   let ws, stopped = false, last = '';
   const key = cfg.get('eleven', '');
@@ -267,8 +319,8 @@ function elevenEngine(rate, title, cb) {
     ws.onopen = () => cb.status('live');
     ws.onmessage = e => {
       const m = JSON.parse(e.data), t = m.message_type;
-      if (t === 'partial_transcript') { last = m.text ? ' ' + m.text.trim() : ''; cb.update('', last); }
-      else if (t === 'committed_transcript' || t === 'committed_transcript_with_timestamps') { last = ''; cb.update(m.text ? ' ' + m.text.trim() + '\n' : '', ''); }
+      if (t === 'partial_transcript') { last = m.text ? toLines(m.text) : ''; cb.update('', last); }
+      else if (t === 'committed_transcript' || t === 'committed_transcript_with_timestamps') { last = ''; cb.update(m.text?.trim() ? toLines(m.text) + '\n' : '', ''); }
       else if (m.error) {
         const fatal = ['auth_error', 'quota_exceeded', 'unaccepted_terms', 'invalid_request'].includes(t);
         if (fatal) stopped = true;
@@ -291,52 +343,116 @@ function elevenEngine(rate, title, cb) {
 }
 
 /* ---------- live session ---------- */
-let ses = null, engine = null, full = '', partial = '', paused = false, dirty = false, timers = [], wake = null, runStart = 0, baseDur = 0, shown = '';
+let ses = null, engine = null, full = '', partial = '', shown = '', dirty = false, timers = [], wake = null;
+let frozen = false;            // a word is open: the screen stands still, recording goes on
+let held = false;              // "Пауза": nothing is recorded or sent
+let rate = 48000, gen = 0;     // gen: ignore late messages from a connection that was already closed
+let runStart = 0, baseDur = 0; // recorded time, without pauses
+const elapsed = () => baseDur + (held ? 0 : Date.now() - runStart);
 
 async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
-document.addEventListener('visibilitychange', () => { if (ses && document.visibilityState === 'visible') { keepAwake(); audio?.ctx.resume(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!ses) return;
+  if (document.visibilityState === 'visible') { keepAwake(); if (!held) audio?.ctx.resume(); } else saveSession();
+});
 
-$('#startBtn').onclick = () => startLive(null);
-$('#contBtn').onclick = () => openSes && startLive(openSes);
-
-// Starts a new viewing, or continues recording into an existing one when `existing` is given.
-async function startLive(existing) {
-  const say = m => { if (existing) alert(m); else $('#homeMsg').textContent = m; };
+const engName = e => e === 'eleven' ? 'ElevenLabs' : 'Soniox';
+function hasKey() {
   const eng = cfg.get('engine', 'soniox');
-  if (!cfg.get(eng, '')) return say('Сначала вставь ключ ' + (eng === 'soniox' ? 'Soniox' : 'ElevenLabs') + ' в настройках.');
-  $('#homeMsg').textContent = '';
-  const title = existing ? existing.title : $('#title').value.trim();
+  if (cfg.get(eng, '')) return true;
+  alert('Сначала вставь ключ ' + engName(eng) + ' в настройках.'); return false;
+}
+
+/* name dialog, used for a new viewing and for renaming */
+let sheetDone = null;
+function askName({ title, hint, ok, skip, value = '' }, done) {
+  $('#shTitle').textContent = title; $('#shHint').textContent = hint; $('#shOk').textContent = ok; $('#shSkip').textContent = skip;
+  $('#title').value = value; sheetDone = done; $('#sheet').classList.add('on'); $('#title').focus();
+}
+function closeSheet() { $('#sheet').classList.remove('on'); $('#title').blur(); const d = sheetDone; sheetDone = null; return d; }
+$('#shForm').onsubmit = e => { e.preventDefault(); const v = $('#title').value.trim(); closeSheet()?.(v); };
+$('#shSkip').onclick = () => closeSheet()?.(null);
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+
+$('#startBtn').onclick = () => hasKey() && askName(
+  { title: 'Что смотришь?', hint: 'По названию потом легче найти фильм и вернуться в него.', ok: 'Начать', skip: 'Пропустить' },
+  v => startLive(null, v || ''));
+$('#contBtn').onclick = () => openSes && startLive(openSes);
+$('#renBtn').onclick = () => openSes && askName(
+  { title: 'Название', hint: '', ok: 'Сохранить', skip: 'Отмена', value: openSes.title === NO_NAME ? '' : openSes.title },
+  async v => { if (!v) return; openSes.title = v; $('#sesTitle').textContent = v; await put('sessions', openSes); });
+
+const NO_NAME = 'Без названия';
+// Starts a new viewing, or continues recording into an existing one when `existing` is given.
+async function startLive(existing, title = '') {
+  if (!hasKey()) return;
+  const eng = cfg.get('engine', 'soniox');
   const prev = existing ? existing.text.replace(/\s+$/, '') : '';
-  full = prev ? prev + '\n' : ''; partial = ''; paused = false; $('#err').textContent = '';
+  full = prev ? prev + '\n' : ''; partial = ''; frozen = held = false; $('#err').textContent = '';
   setStatus('wait'); go('live'); renderLive();
-  let rate;
-  try { rate = await startAudio(buf => engine && engine.send(buf)); }
-  catch (e) { go(existing ? 'session' : 'home'); return say('Нет доступа к микрофону: ' + e.message); }
-  ses = existing ? { ...existing, engine: eng } : { id: Date.now(), title: title || 'Без названия', start: Date.now(), end: Date.now(), engine: eng, text: '', dur: 0 };
+  try { rate = await startAudio(buf => { if (!held && engine) engine.send(buf); }); }
+  catch (e) { go('home'); return alert('Нет доступа к микрофону: ' + e.message); }
+  ses = existing ? { ...existing, engine: eng } : { id: Date.now(), title: title || NO_NAME, start: Date.now(), end: Date.now(), engine: eng, text: '', dur: 0 };
   baseDur = ses.dur ?? (ses.end - ses.start); runStart = Date.now();
-  const cb = {
-    update(fin, non) { if (fin) { full += fin; dirty = true; } partial = non; if (!paused) renderLive(); },
-    status: setStatus,
-    error(msg, fatal) { $('#err').textContent = msg; if (fatal) setStatus('off'); },
-  };
-  engine = (eng === 'eleven' ? elevenEngine : sonioxEngine)(rate, title === 'Без названия' ? '' : title, cb);
-  engine.start(); keepAwake();
+  connect(); keepAwake();
   timers = [setInterval(saveSession, 5000), setInterval(tick, 1000)]; tick();
 }
+function connect() {
+  const my = ++gen, mine = f => (...a) => { if (my === gen) f(...a); };
+  engine = (ses.engine === 'eleven' ? elevenEngine : sonioxEngine)(rate, ses.title === NO_NAME ? '' : ses.title, {
+    update: mine((fin, non) => { if (fin || non !== partial) dirty = true; full += fin; partial = non; if (!frozen) renderLive(); }),
+    status: mine(setStatus),
+    error: mine((msg, fatal) => { $('#err').textContent = msg; if (fatal) setStatus('off'); }),
+  });
+  engine.start();
+}
+// Closes the connection and keeps the unfinished line.
+function disconnect() {
+  gen++; engine?.stop(); engine = null;
+  if (partial.trim()) { full += partial.trimEnd() + '\n'; dirty = true; }
+  partial = '';
+}
 
+$('#holdBtn').onclick = async () => {
+  if (!ses) return;
+  if (!held) {
+    baseDur = elapsed(); held = true; disconnect(); audio?.ctx.suspend();
+    if (!frozen) renderLive();
+    setStatus('held'); await saveSession();
+  } else {
+    held = false; runStart = Date.now(); hideCard(); frozen = false; renderLive();
+    setStatus('wait'); audio?.ctx.resume(); connect();
+  }
+};
+
+let conn = 'wait';
 function setStatus(s) {
-  $('#dot').className = 'dot ' + (s === 'live' ? 'live' : s === 'wait' ? 'wait' : '');
-  $('#status').textContent = s === 'live' ? (paused ? 'пауза' : 'слушаю') + (ses ? ' · ' + (ses.engine === 'eleven' ? 'ElevenLabs' : 'Soniox') : '') : s === 'wait' ? 'подключение…' : 'остановлено';
+  conn = s; drawStatus();
   if (s === 'live') $('#err').textContent = '';
 }
-function tick() { if (!ses) return; const t = Math.floor((baseDur + Date.now() - runStart) / 1000); $('#timer').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-async function saveSession() { if (!ses || !dirty) return; dirty = false; ses.text = full; ses.end = Date.now(); ses.dur = baseDur + Date.now() - runStart; await put('sessions', ses); }
+const ICON = { pause: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>', play: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>' };
+function drawStatus() {
+  $('#dot').className = 'dot ' + (conn === 'off' ? '' : conn);
+  $('#status').textContent = conn === 'held' ? 'на паузе, звук не пишется' : conn === 'wait' ? 'подключение…' : conn === 'off' ? 'остановлено'
+    : (frozen ? 'запись идёт' : 'слушаю') + (ses ? ' · ' + engName(ses.engine) : '');
+  const h = conn === 'held';
+  $('#holdBtn').classList.toggle('held', h); $('#holdBtn').innerHTML = h ? ICON.play + 'Продолжить' : ICON.pause + 'Пауза';
+}
+function tick() {
+  if (!ses) return;
+  const t = Math.floor(elapsed() / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, pad = n => String(n).padStart(2, '0');
+  $('#timer').textContent = (h ? h + ':' + pad(m) : m) + ':' + pad(t % 60);
+}
+async function saveSession() {
+  if (!ses || !dirty) return;
+  dirty = false; ses.text = full + partial; ses.end = Date.now(); ses.dur = elapsed(); await put('sessions', ses);
+}
 
 $('#stopBtn').onclick = async () => {
   if (!ses) return go('home');
-  timers.forEach(clearInterval); engine?.stop(); stopAudio(); try { wake?.release(); } catch {}
-  full += partial; partial = ''; dirty = !!full.trim(); await saveSession();
-  ses = null; engine = null; go('home');
+  timers.forEach(clearInterval); disconnect(); stopAudio(); try { wake?.release(); } catch {}
+  dirty = !!full.trim(); await saveSession();
+  ses = null; go('home');
 };
 
 /* ---------- rendering words ---------- */
@@ -351,14 +467,17 @@ function wordsHTML(text, offset, cls) {
   }
   return out;
 }
-const TAIL = 500;
+const TAIL = 600;
 function renderLive() {
   shown = full + partial;
-  let from = Math.max(0, full.length - TAIL);
-  if (from) { const sp = full.indexOf(' ', from); from = sp < 0 ? from : sp + 1; }
-  $('#subsIn').innerHTML = wordsHTML(full.slice(from), from, '') + wordsHTML(partial, full.length, ' p');
+  let from = Math.max(0, shown.length - TAIL);
+  if (from) { const sp = shown.indexOf(' ', from); from = sp < 0 ? from : sp + 1; }
+  // Finished lines are bright; only the line still being spoken is dim.
+  const edge = Math.max(from, full.length, shown.lastIndexOf('\n') + 1);
+  $('#subsIn').innerHTML = wordsHTML(shown.slice(from, edge), from, '') + wordsHTML(shown.slice(edge), edge, ' p');
 }
 function sentenceAt(text, pos) {
+  text = text.replace(/([,;:])\n/g, '$1 '); // a line break after a comma is only for looks
   const before = text.slice(0, pos), after = text.slice(pos);
   const a = Math.max(before.lastIndexOf('.'), before.lastIndexOf('?'), before.lastIndexOf('!'), before.lastIndexOf('\n')) + 1;
   const m = after.search(/[.?!\n]/);
@@ -379,7 +498,7 @@ function onWordTap(e, text, sessionId) {
 }
 $('#subs').addEventListener('click', e => {
   if (!e.target.closest('.w')) return;
-  if (!paused) { paused = true; setStatus('live'); }
+  if (!frozen) { frozen = true; drawStatus(); }
   onWordTap(e, shown, ses?.id);
 });
 $('#sesText').addEventListener('click', e => onWordTap(e, openSes?.text || '', openSes?.id));
@@ -388,7 +507,7 @@ async function showCard(word, sentence, sessionId) {
   const my = cardCtx = {};
   $('#cWord').textContent = word; $('#cTr').textContent = '…'; $('#cNote').textContent = '';
   $('#cSent').textContent = sentence; $('#cSentTr').textContent = '';
-  $('#resumeBtn').textContent = ses ? 'Продолжить' : 'Закрыть';
+  $('#resumeBtn').textContent = ses && !held ? 'Дальше' : 'Закрыть';
   $('#card').classList.add('on');
   try {
     const r = await translate(word, sentence);
@@ -398,7 +517,7 @@ async function showCard(word, sentence, sessionId) {
   } catch (err) { if (cardCtx === my) { $('#cTr').textContent = 'Не удалось перевести'; $('#cNote').textContent = err.message; } }
 }
 function hideCard() { cardCtx = null; $('#card').classList.remove('on'); document.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel')); }
-$('#resumeBtn').onclick = () => { hideCard(); if (ses) { paused = false; setStatus('live'); renderLive(); } };
+$('#resumeBtn').onclick = () => { hideCard(); if (ses) { frozen = false; drawStatus(); renderLive(); } };
 
 const SYSTEM = `Ты помогаешь русскоязычному зрителю понимать фильмы на иностранном языке. Тебе дают слово и фразу из живых субтитров (распознано на слух, возможны ошибки распознавания). Переведи слово так, как оно значит именно в этой фразе.
 Ответь только JSON, без пояснений и без markdown:
@@ -422,31 +541,36 @@ async function translate(word, sentence) {
 
 /* ---------- history / words ---------- */
 const fmtDate = t => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+// The last words said: that is where the viewing will continue.
+const snippet = t => { t = t.trim().replace(/\s+/g, ' '); return t.length > 80 ? '…' + t.slice(-80).replace(/^\S*\s/, '') : t; };
 async function renderHistory() {
-  const list = (await all('sessions')).sort((a, b) => b.start - a.start);
-  $('#histList').innerHTML = list.length ? list.map(s =>
-    `<div class="item" data-id="${s.id}"><b>${esc(s.title)}</b><div class="ctx">${fmtDate(s.start)} · ${Math.max(1, Math.round((s.dur ?? s.end - s.start) / 60000))} мин</div></div>`).join('')
-    : '<div class="item muted">Пока пусто. Просмотры появятся здесь.</div>';
+  const list = (await all('sessions')).sort((a, b) => b.end - a.end);
+  $('#histList').innerHTML = list.length ? '<h2>Последние просмотры</h2>' + list.map(s =>
+    `<div class="film" data-id="${s.id}"><button class="open"><b>${esc(s.title)}</b><div class="meta">${fmtDate(s.end)} · ${Math.max(1, Math.round((s.dur ?? s.end - s.start) / 60000))} мин</div><div class="snip">${esc(snippet(s.text))}</div></button>
+     <button class="cont" data-cont aria-label="Продолжить: ${esc(s.title)}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Продолжить</button></div>`).join('')
+    : '<div class="empty">Здесь будут твои фильмы.<br>Нажми «Начать» и положи телефон перед экраном.</div>';
 }
 let openSes = null;
 $('#histList').addEventListener('click', async e => {
   const it = e.target.closest('[data-id]'); if (!it) return;
-  openSes = await getOne('sessions', +it.dataset.id); if (!openSes) return;
-  const ws = (await all('words')).filter(w => w.sessionId === openSes.id);
-  $('#sesTitle').textContent = openSes.title;
-  $('#sesMeta').textContent = `${fmtDate(openSes.start)} · слов переведено: ${ws.length} · тапни любое слово для перевода`;
-  $('#sesText').innerHTML = wordsHTML(openSes.text, 0, '');
+  const s = await getOne('sessions', +it.dataset.id); if (!s) return;
+  if (e.target.closest('[data-cont]')) return startLive(s);
+  openSes = s;
+  const ws = (await all('words')).filter(w => w.sessionId === s.id);
+  $('#sesTitle').textContent = s.title;
+  $('#sesMeta').textContent = `${fmtDate(s.end)} · слов переведено: ${ws.length} · тапни любое слово для перевода`;
+  $('#sesText').innerHTML = wordsHTML(s.text, 0, '');
   go('session');
 });
 $('#delBtn').onclick = async () => {
   if (!openSes || !confirm('Удалить этот просмотр и его слова?')) return;
   for (const w of await all('words')) if (w.sessionId === openSes.id) await del('words', w.id);
-  await del('sessions', openSes.id); openSes = null; go('history');
+  await del('sessions', openSes.id); openSes = null; go('home');
 };
 async function renderWords() {
   const list = (await all('words')).sort((a, b) => b.ts - a.ts);
   $('#wordList').innerHTML = list.length ? list.map(w =>
-    `<div class="item"><b>${esc(w.word)}</b> <span class="tr">${esc(w.tr)}</span>${w.note ? `<div class="ctx" style="color:#c9a35a">${esc(w.note)}</div>` : ''}<div class="ctx">${esc(w.sentence)}</div><div class="ctx">${esc(w.phraseTr)}</div></div>`).join('')
+    `<div class="item"><b>${esc(w.word)}</b> <span class="tr">${esc(w.tr)}</span>${w.note ? `<div class="ctx note">${esc(w.note)}</div>` : ''}<div class="ctx">${esc(w.sentence)}</div><div class="ctx">${esc(w.phraseTr)}</div></div>`).join('')
     : '<div class="item muted">Слова, которые ты переводил, появятся здесь вместе с фразами.</div>';
 }
 $('#exportBtn').onclick = async () => {
@@ -456,6 +580,7 @@ $('#exportBtn').onclick = async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
 };
 navigator.storage?.persist?.();
+drawStatus(); renderHistory();
 </script>
 </body>
 </html>
