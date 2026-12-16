@@ -207,6 +207,7 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
     <select id="sDim"><option value="#e6e6e6">Яркий (дома)</option><option value="#a8a8a8">Средний</option><option value="#6e6e6e">Тёмный (кинозал)</option></select>
     <button class="btn wide" id="exportBtn" style="margin-top:24px">Экспорт истории и слов</button>
     <p class="muted">Ключи хранятся только на этом телефоне и отправляются только в сами сервисы.</p>
+    <p class="muted" id="build"></p>
   </div>
 </div>
 
@@ -705,6 +706,23 @@ $('#exportBtn').onclick = async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
 };
 navigator.storage?.persist?.();
+// GitHub Pages lets the phone keep an old copy for 10 minutes, so ask the site directly and reload when it has a newer build.
+// Change BUILD with every release.
+const BUILD = '16.12 20:27';
+$('#build').textContent = 'Версия ' + BUILD;
+async function checkUpdate() {
+  try {
+    const html = await (await fetch(location.pathname, { cache: 'reload' })).text();
+    const fresh = html.match(/^const BUILD = '([^']+)'/m)?.[1];
+    if (!fresh || fresh === BUILD || sessionStorage.getItem('triedBuild') === fresh) return;
+    // Only from the home screen: never interrupt a film, a dialog or typing.
+    if (ses || !$('#home').classList.contains('on') || $('#sheet').classList.contains('on')) return;
+    sessionStorage.setItem('triedBuild', fresh);
+    location.reload();
+  } catch {} // offline: keep working with the copy we have
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+checkUpdate();
 drawStatus(); renderHistory();
 </script>
 </body>
