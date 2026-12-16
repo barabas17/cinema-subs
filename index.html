@@ -78,14 +78,20 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 #subs{flex:1;min-height:0;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:22px var(--r) 10px var(--l);-webkit-user-select:none;user-select:none;-webkit-mask-image:linear-gradient(#0000,#000 22px);mask-image:linear-gradient(#0000,#000 22px);scrollbar-width:none}
 #subs::-webkit-scrollbar{display:none}
 /* auto margin keeps short text at the bottom without breaking scrolling */
-#subsIn{margin-top:auto;position:relative}
+#subsIn{margin-top:auto;position:relative;flex:none}
 #sesText{position:relative}
 #subsIn,.transcript{font-weight:600;line-height:1.32;letter-spacing:-.01em;overflow-wrap:break-word}
 .w{border-radius:6px;padding:1px 0}
-/* the line being spoken now: 40% larger and brighter than the finished ones */
-.now{display:block;font-size:1.4em;line-height:1.2;color:var(--now)}
+.ln{margin-bottom:.4em}
+/* the line being spoken now: larger and brighter than the finished ones */
+.now{font-size:var(--nowsize);line-height:1.2;color:var(--now);margin-bottom:10px}
 .w.sel{background:var(--mint);color:var(--on);box-shadow:0 0 0 3px var(--mint)}
 .brk{display:block;height:.4em}
+/* newest line on top: the order in the page stays the same, only the drawing is reversed */
+#live.top #subsIn{margin-top:0}
+#live.top :is(#subsIn,#done,#tail){display:flex;flex-direction:column-reverse}
+#live.top #subs{-webkit-mask-image:linear-gradient(#0000,#000 22px,#000 calc(100% - 22px),#0000);mask-image:linear-gradient(#0000,#000 22px,#000 calc(100% - 22px),#0000)}
+#live.top #nowBtn svg{transform:rotate(180deg)}
 #err{color:#d98a73;font-size:14px;padding:0 var(--r) 0 var(--l)}
 #err:empty{display:none}
 /* Controls are faint on purpose: they must not glow in a dark hall. */
@@ -97,6 +103,16 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 .ctl #holdBtn.held{color:#7d9f92;border-color:#143a2d}
 #nowBtn{display:none;position:absolute;right:var(--r);bottom:12px;border:1px solid var(--line);border-radius:50%;background:#06190fee;color:var(--dim);width:44px;height:44px;padding:0;align-items:center;justify-content:center;z-index:3}
 #nowBtn.on{display:flex}
+.ctl #gearBtn{flex:none;width:48px;padding:0}
+#gearBtn[aria-expanded=true]{color:#9cc4b5;border-color:#1b4a3a}
+#tune{display:none;gap:10px 22px;grid-template-columns:1fr;padding:12px var(--r) 8px var(--l);border-top:1px solid #0d2a21}
+#tune.on{display:grid}
+#tune label{margin:0;color:#86a499;min-width:0}
+#tune label span,.pad label span{font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:34px;margin:0}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:44px;border-radius:13px;border:1px solid #12352b;background:transparent;color:#86a499;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--raise);border-color:#2c6853;color:var(--mint)}
 .subsBox{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 
 /* translation callout: sits on the word and scrolls with the text */
@@ -134,6 +150,8 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 .foot .bar{flex:1;min-width:0}
 .foot #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctl{margin:0}
+#tune{grid-template-columns:1fr 1fr 1.1fr;align-items:end;padding-top:8px;padding-bottom:2px}
+#tune label{font-size:13px}
 .ctl .btn,.ctl #holdBtn{flex:none;min-height:44px}
 }
 </style>
@@ -168,13 +186,18 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 <!-- LIVE -->
 <div id="live" class="view">
   <div class="subsBox">
-    <div id="subs"><div id="subsIn"><span id="done"></span><span id="tail"></span></div></div>
+    <div id="subs"><div id="subsIn"><div id="done"></div><div id="tail"></div></div></div>
     <button id="nowBtn" aria-label="К текущему тексту"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
   </div>
   <div id="err"></div>
+  <div id="tune">
+    <label>Сейчас звучит: <span data-val="nowsize"></span><input type="range" data-size="nowsize" min="18" max="96" step="1"></label>
+    <label>Уже распознано: <span data-val="size"></span><input type="range" data-size="size" min="14" max="60" step="1"></label>
+    <div class="seg" role="group" aria-label="Где появляется новый текст"><button data-dir="top">Новое сверху</button><button data-dir="bottom">Новое снизу</button></div>
+  </div>
   <div class="foot">
     <div class="bar"><span class="dot" id="dot"></span><span id="status" class="grow">подключение…</span><span id="timer">0:00</span></div>
-    <div class="ctl"><button class="btn" id="holdBtn"></button><button class="btn" id="stopBtn">Стоп</button></div>
+    <div class="ctl"><button class="btn" id="holdBtn"></button><button class="btn" id="stopBtn">Стоп</button><button class="btn" id="gearBtn" aria-label="Настройки текста" aria-expanded="false" aria-controls="tune"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6 1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </div>
 </div>
 
@@ -201,8 +224,8 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
     <label>Ключ Anthropic (перевод)</label><input id="sClaude" type="password" autocomplete="off">
     <label>Язык фильма</label>
     <select id="sLang"><option value="en">Английский</option><option value="">Определять автоматически</option></select>
-    <label>Размер текста: <span id="sSizeV"></span></label>
-    <input id="sSize" type="range" min="18" max="54" step="1" style="width:100%">
+    <label>Размер строки, которая звучит сейчас: <span data-val="nowsize"></span><input type="range" data-size="nowsize" min="18" max="96" step="1"></label>
+    <label>Размер уже распознанного текста: <span data-val="size"></span><input type="range" data-size="size" min="14" max="60" step="1"></label>
     <label>Яркость текста</label>
     <select id="sDim"><option value="#e6e6e6">Яркий (дома)</option><option value="#a8a8a8">Средний</option><option value="#6e6e6e">Тёмный (кинозал)</option></select>
     <button class="btn wide" id="exportBtn" style="margin-top:24px">Экспорт истории и слов</button>
@@ -257,11 +280,28 @@ function go(v) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 
 /* ---------- settings ---------- */
-const fields = { sEngine: ['engine', 'soniox'], sSoniox: ['soniox', ''], sEleven: ['eleven', ''], sClaude: ['claude', ''], sLang: ['lang', 'en'], sSize: ['size', '30'], sDim: ['dim', '#a8a8a8'] };
-function loadSettings() { for (const id in fields) $('#' + id).value = cfg.get(...fields[id]); $('#sSizeV').textContent = $('#sSize').value; }
-for (const id in fields) $('#' + id).addEventListener('input', e => { cfg.set(fields[id][0], e.target.value.trim()); $('#sSizeV').textContent = $('#sSize').value; applyLook(); });
+const fields = { sEngine: ['engine', 'soniox'], sSoniox: ['soniox', ''], sEleven: ['eleven', ''], sClaude: ['claude', ''], sLang: ['lang', 'en'], sDim: ['dim', '#a8a8a8'] };
+function loadSettings() { for (const id in fields) $('#' + id).value = cfg.get(...fields[id]); }
+for (const id in fields) $('#' + id).addEventListener('input', e => { cfg.set(fields[id][0], e.target.value.trim()); applyLook(); });
 const TONE = { '#e6e6e6': ['#eefaf5', '#9fb8ae'], '#a8a8a8': ['#b0cdc2', '#70887e'], '#6e6e6e': ['#70897f', '#475a52'] }; // saved setting -> [line spoken now, finished lines]
-function applyLook() { const s = $('#subsIn'); s.style.fontSize = cfg.get('size', '30') + 'px'; const [now, past] = TONE[cfg.get('dim', '#a8a8a8')] || TONE['#a8a8a8']; s.style.color = past; s.style.setProperty('--now', now); }
+// Until the user picks a size, the line being spoken is 68% larger than the finished ones.
+const sizes = () => { const size = +cfg.get('size', 30); return { size, nowsize: +cfg.get('nowsize', Math.min(96, Math.round(size * 1.68))) }; };
+function applyLook() {
+  const s = $('#subsIn'), z = sizes(), [now, past] = TONE[cfg.get('dim', '#a8a8a8')] || TONE['#a8a8a8'], dir = cfg.get('dir', 'top');
+  s.style.fontSize = z.size + 'px'; s.style.setProperty('--nowsize', z.nowsize + 'px');
+  s.style.color = past; s.style.setProperty('--now', now);
+  $('#live').classList.toggle('top', dir === 'top');
+  for (const e of document.querySelectorAll('[data-size]')) e.value = z[e.dataset.size];
+  for (const e of document.querySelectorAll('[data-val]')) e.textContent = z[e.dataset.val];
+  for (const e of document.querySelectorAll('[data-dir]')) e.setAttribute('aria-pressed', e.dataset.dir === dir);
+}
+for (const e of document.querySelectorAll('[data-size]')) e.addEventListener('input', () => {
+  cfg.set('nowsize', sizes().nowsize); // the two sizes are independent from the first touch on
+  cfg.set(e.dataset.size, e.value); applyLook(); relayout();
+});
+for (const b of document.querySelectorAll('[data-dir]')) b.onclick = () => { hideCard(); setFollow(true); cfg.set('dir', b.dataset.dir); applyLook(); toNow(); };
+function showTune(on) { $('#tune').classList.toggle('on', on); $('#gearBtn').setAttribute('aria-expanded', on); relayout(); }
+$('#gearBtn').onclick = () => showTune(!$('#tune').classList.contains('on'));
 applyLook();
 
 /* ---------- audio capture: mic -> 16-bit PCM chunks ---------- */
@@ -432,7 +472,7 @@ async function startLive(existing, title = '') {
   const eng = cfg.get('engine', 'soniox');
   const prev = existing ? existing.text.replace(/\s+$/, '') : '';
   full = prev ? prev + '\n' : ''; partial = ''; held = false; resetLive(); $('#err').textContent = '';
-  setStatus('wait'); go('live'); toNow();
+  setStatus('wait'); go('live'); showTune(false); toNow();
   try { rate = await startAudio(buf => { if (!held && engine) engine.send(buf); }); }
   catch (e) { go('home'); return alert('Нет доступа к микрофону: ' + e.message); }
   ses = existing ? { ...existing, engine: eng } : { id: Date.now(), title: title || NO_NAME, start: Date.now(), end: Date.now(), engine: eng, text: '', dur: 0 };
@@ -510,32 +550,60 @@ function wordsHTML(text, offset) {
   }
   return out;
 }
+// The same, with every line in its own block; `large` lists the starts of the lines drawn large.
+function linesHTML(text, offset, ...large) {
+  let out = '', pos = offset;
+  for (const line of text.split(/(?<=\n)/)) {
+    if (line.trim()) out += `<div class="ln${large.includes(pos) ? ' now' : ''}" data-p="${pos}">${wordsHTML(line.trimEnd(), pos)}</div>`;
+    pos += line.length;
+  }
+  return out;
+}
 // The whole film stays on the page: finished lines are added once to #done, only #tail is redrawn.
 let doneLen = 0, pinned = -1; // pinned: start of the large line that must keep its size while the text stands still
+let lastScroll = 0, lateT = 0, pad = 0;
+const onTop = () => $('#live').classList.contains('top');
 function resetLive() { hideCard(); doneLen = 0; pinned = -1; $('#done').innerHTML = $('#tail').innerHTML = ''; }
 function renderLive() {
   shown = full + partial;
+  const hold = onTop() && !follow; // new lines come in above the text being read, so it has to be kept in place
+  clearTimeout(lateT);
+  // Moving the scroll position under a finger would stop the swipe: wait until it ends.
+  if (hold && (touching || performance.now() - lastScroll < 150)) { lateT = setTimeout(renderLive, 160); return; }
+  const anchor = hold && anchorLine(), y = anchor && anchor.getBoundingClientRect().top;
   const now = Math.max(doneLen, shown.trimEnd().lastIndexOf('\n') + 1); // the last line stays large until the next one starts
   const solid = Math.min(pinned >= 0 ? pinned : now, full.lastIndexOf('\n') + 1);
-  if (solid > doneLen) { $('#done').insertAdjacentHTML('beforeend', wordsHTML(full.slice(doneLen, solid), doneLen)); doneLen = solid; }
-  let html = '', pos = doneLen;
-  for (const line of shown.slice(doneLen).split(/(?<=\n)/)) {
-    const h = wordsHTML(line, pos);
-    html += pos === now || pos === pinned ? `<span class="now">${h}</span>` : h;
-    pos += line.length;
+  if (solid > doneLen) { $('#done').insertAdjacentHTML('beforeend', linesHTML(full.slice(doneLen, solid), doneLen)); doneLen = solid; }
+  $('#tail').innerHTML = linesHTML(shown.slice(doneLen), doneLen, now, pinned);
+  if (anchor) {
+    const same = anchor.isConnected ? anchor : $('#subsIn').querySelector(`.ln[data-p="${anchor.dataset.p}"]`);
+    const d = same ? same.getBoundingClientRect().top - y : 0;
+    if (Math.abs(d) >= 1) {
+      const lack = subs.scrollTop + d - (subs.scrollHeight - subs.clientHeight);
+      if (lack > 0) $('#subsIn').style.paddingBottom = (pad += Math.ceil(lack)) + 'px'; // short text: make room to scroll
+      subs.scrollTop += d; openedAt += d;
+    }
   }
-  $('#tail').innerHTML = html;
   if (sel?.live) reselect();
   if (follow && !touching) stick();
 }
+function anchorLine() {
+  if (sel?.live && sel.el.isConnected) return sel.el.closest('.ln');
+  const top = subs.getBoundingClientRect().top;
+  const seen = [...$('#done').children, ...$('#tail').children].reverse();
+  return seen.find(l => l.getBoundingClientRect().bottom > top + 22);
+}
 const subs = $('#subs');
 let touching = false, openedAt = 0;
-const stick = () => { subs.scrollTop = subs.scrollHeight; };
+const stick = () => { subs.scrollTop = onTop() ? 0 : subs.scrollHeight; };
+const atNewest = () => (onTop() ? subs.scrollTop : subs.scrollHeight - subs.scrollTop - subs.clientHeight) < 30;
+function relayout() { if (follow) stick(); if (sel) place(true); }
 function setFollow(on) {
   if (on !== follow) {
     // Short text is pushed to the bottom; pin it where it is so that new lines do not move it while reading.
     const box = $('#subsIn');
-    box.style.marginTop = on ? '' : box.offsetTop - parseFloat(getComputedStyle(subs).paddingTop) + 'px';
+    box.style.marginTop = on || onTop() ? '' : box.offsetTop - parseFloat(getComputedStyle(subs).paddingTop) + 'px';
+    if (on) { box.style.paddingBottom = ''; pad = 0; }
     follow = on;
     pinned = on ? -1 : Math.max(doneLen, shown.trimEnd().lastIndexOf('\n') + 1);
   }
@@ -546,13 +614,13 @@ $('#nowBtn').onclick = () => { hideCard(); toNow(); };
 subs.addEventListener('touchstart', () => { touching = true; }, { passive: true });
 for (const ev of ['touchend', 'touchcancel']) subs.addEventListener(ev, () => { touching = false; }, { passive: true });
 subs.addEventListener('scroll', () => {
-  const atEnd = subs.scrollHeight - subs.scrollTop - subs.clientHeight < 30;
+  const atEnd = atNewest(); lastScroll = performance.now();
   if (follow) { if (!atEnd && touching) setFollow(false); }
   // Back at the end by hand: new lines pop up again. A word opened near the end must not trigger this by itself.
   else if (atEnd && (!sel || Math.abs(subs.scrollTop - openedAt) > 40)) setFollow(true);
 }, { passive: true });
-subs.addEventListener('wheel', e => { if (e.deltaY < 0 && subs.scrollTop > 0) setFollow(false); }, { passive: true });
-addEventListener('resize', () => { if (ses && follow) stick(); if (sel) place(true); });
+subs.addEventListener('wheel', e => { if (onTop() ? e.deltaY > 0 && subs.scrollHeight > subs.clientHeight : e.deltaY < 0 && subs.scrollTop > 0) setFollow(false); }, { passive: true });
+addEventListener('resize', () => { if (ses || sel) relayout(); });
 function sentenceAt(text, pos) {
   text = text.replace(/([,;:])\n/g, '$1 '); // a line break after a comma is only for looks
   const before = text.slice(0, pos), after = text.slice(pos);
@@ -576,7 +644,7 @@ function onWordTap(el, text, sessionId, live) {
   showCard(word, sentenceAt(text, sel.pos), sessionId);
 }
 $('#live').addEventListener('click', e => {
-  if (e.target.closest('button')) return;
+  if (e.target.closest('button, #tune')) return;
   if (card.contains(e.target)) return growCard();
   const w = e.target.closest('.w');
   if (w && !w.classList.contains('sel')) return onWordTap(w, shown, ses?.id, true);
@@ -616,16 +684,16 @@ function place(fresh) {
   card.style.maxHeight = card.classList.contains('big') ? view.height - 30 + 'px' : '';
   card.style.left = left - box.left + 'px'; // measure at full width, not squeezed against the edge
   if (card.classList.contains('big')) card.style.width = Math.min(560, right - left) + 'px'; else card.style.width = '';
-  const h = card.offsetHeight, w = card.offsetWidth, gap = 11, ceil = view.top + 22; // the top edge of the text fades out
+  const h = card.offsetHeight, w = card.offsetWidth, gap = 11, ceil = view.top + 22, floor = view.bottom - (sel.live && onTop() ? 18 : 0); // the edges of the text fade out
   if (fresh) {
     // A wide card may need more room above the word: slide the text down a little if that is enough.
     const need = h + gap - (r.top - ceil);
-    if (need > 0 && view.bottom - r.bottom - gap < h && sel.scroller.scrollTop >= need && r.bottom + need < view.bottom) {
+    if (need > 0 && floor - r.bottom - gap < h && sel.scroller.scrollTop >= need && r.bottom + need < floor) {
       sel.scroller.scrollTop -= Math.ceil(need); openedAt = sel.scroller.scrollTop;
       r = sel.el.getClientRects()[0]; box = sel.root.getBoundingClientRect();
     }
-    const above = r.top - ceil - gap >= h, below = view.bottom - r.bottom - gap >= h;
-    const top = above ? r.top - gap - h : below ? r.bottom + gap : Math.max(ceil, view.bottom - h - 6);
+    const above = r.top - ceil - gap >= h, below = floor - r.bottom - gap >= h;
+    const top = above ? r.top - gap - h : below ? r.bottom + gap : Math.max(ceil, floor - h - 6);
     sel.dy = top - r.top;
     card.classList.toggle('below', !above && below); card.classList.toggle('free', !above && !below);
   }
@@ -708,7 +776,7 @@ $('#exportBtn').onclick = async () => {
 navigator.storage?.persist?.();
 // GitHub Pages lets the phone keep an old copy for 10 minutes, so ask the site directly and reload when it has a newer build.
 // Change BUILD with every release.
-const BUILD = '16.12 20:27';
+const BUILD = '16.12 20:33';
 $('#build').textContent = 'Версия ' + BUILD;
 async function checkUpdate() {
   try {
