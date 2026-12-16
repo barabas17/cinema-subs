@@ -8,99 +8,133 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Subs">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#020d0a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#f1f3fb;--card:#fff;--ink:#0d1226;--dim:#666d85;--line:#dfe3f1;--field:#fff;--accent:#2b5cff;--dock:#2450f0;--dock2:#173bc4;--trans:#2450f0;--note:#8a5f00}
-@media (prefers-color-scheme:dark){:root{--bg:#0a0d17;--card:#151a29;--ink:#eceffa;--dim:#8d95ad;--line:#242b40;--field:#1b2133;--accent:#3f6bff;--dock:#1a38ad;--dock2:#122a86;--trans:#8ba6ff;--note:#d0a657}}
+:root{--bg:#020d0a;--card:#04150f;--raise:#082219;--line:#113d2f;--ink:#e6f6ef;--dim:#95baad;--mint:#b5e0d2;--on:#04150f;--note:#d3cf95;
+--l:max(18px,calc(env(safe-area-inset-left) + 10px));--r:max(18px,calc(env(safe-area-inset-right) + 10px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,.start,.dk,.film b{font-family:ui-rounded,-apple-system,system-ui,sans-serif}
 .view{display:none;height:100%;flex-direction:column;background:var(--bg)}
 .view.on{display:flex}
-.pad{padding:20px 20px calc(env(safe-area-inset-bottom) + 24px)}
+.pad{padding:20px var(--r) calc(env(safe-area-inset-bottom) + 24px) var(--l)}
 h1{font-size:22px;margin:0;font-weight:700}
 h2{font-size:20px;margin:0}
 .muted{color:var(--dim);font-size:15px;line-height:1.4}
-.btn{border:0;border-radius:16px;padding:14px 18px;background:var(--line);color:var(--ink);font-weight:600;min-height:48px}
-.btn.primary{background:var(--accent);color:#fff}
+.btn{border:0;border-radius:16px;padding:14px 18px;background:var(--raise);color:var(--ink);font-weight:600;min-height:48px}
+.btn.primary{background:var(--mint);color:var(--on)}
 .btn.wide{width:100%}
 .btn.ghost{background:transparent;color:var(--dim)}
-input[type=text],input[type=password],select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;color:var(--ink);-webkit-appearance:none}
-input[type=range]{accent-color:var(--accent)}
+input[type=text],input[type=password],select{width:100%;background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;color:var(--ink);-webkit-appearance:none}
+input[type=range]{accent-color:var(--mint)}
 label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 .row{display:flex;gap:10px;align-items:center}
 .grow{flex:1;min-width:0}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
-/* The bar is always blue: iOS draws a white clock over it. */
-.head{display:flex;align-items:center;gap:4px;min-height:52px;box-sizing:content-box;padding:env(safe-area-inset-top) 8px 0;background:var(--dock);color:#fff}
-.head .btn.ghost{color:#fff;padding:12px}
+.head{display:flex;align-items:center;gap:4px;min-height:52px;box-sizing:content-box;padding:env(safe-area-inset-top) calc(var(--r) - 10px) 0 calc(var(--l) - 10px)}
+.head .btn.ghost{color:var(--mint);padding:12px}
 .head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head h1{padding-left:12px}
-.item{padding:14px 20px;border-bottom:1px solid var(--line)}
-.item .tr{color:var(--trans)}
+.item{padding:14px var(--r) 14px var(--l);border-bottom:1px solid var(--line)}
+.item .tr{color:var(--mint)}
 .item .ctx{color:var(--dim);font-size:15px;margin-top:4px;line-height:1.4}
 .item .note{color:var(--note)}
 
 /* home */
-#histList{padding:18px 16px 24px}
+#histList{padding:12px var(--r) 24px var(--l)}
 #histList h2{margin:0 4px 12px}
-.film{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:14px 14px 14px 18px;margin-bottom:10px}
+.film{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 14px 14px 18px;margin-bottom:10px}
 .film b{font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .film .meta{color:var(--dim);font-size:14px;margin-top:2px}
 .film .snip{color:var(--dim);font-size:15px;line-height:1.35;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .film .open{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left}
-.film .cont{flex:none;border:0;border-radius:16px;background:var(--bg);color:var(--trans);width:88px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600}
+.film .cont{flex:none;border:0;border-radius:16px;background:var(--raise);color:var(--mint);width:92px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600}
 .empty{text-align:center;padding:56px 24px;color:var(--dim);line-height:1.45}
-.dock{background:var(--dock);border-radius:30px 30px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 14px)}
-.start{width:100%;border:0;border-radius:22px;background:#fff;color:#0d1226;min-height:72px;font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
-.start svg{color:#2450f0}
+.dock{background:var(--card);border-top:1px solid var(--line);border-radius:28px 28px 0 0;padding:16px var(--r) calc(env(safe-area-inset-bottom) + 14px) var(--l)}
+.start{width:100%;border:0;border-radius:20px;background:var(--mint);color:var(--on);min-height:72px;font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
 .start:active,.dk:active,.ctl .btn:active{opacity:.75}
 .dockRow{display:flex;gap:10px;margin-top:10px}
-.dk{flex:1;border:0;border-radius:20px;background:var(--dock2);color:#fff;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}
-.dk:disabled{background:transparent;border:1.5px dashed #ffffff59;color:#ffffffa6;cursor:default}
+.dk{flex:1;border:0;border-radius:18px;background:var(--raise);color:var(--mint);min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}
+.dk:disabled{background:transparent;border:1.5px dashed var(--line);color:#7d9f93;cursor:default}
 
 /* name dialog: sits high so the keyboard does not cover it */
-#sheet{display:none;position:fixed;inset:0;background:#060a18b3;z-index:10;padding:calc(env(safe-area-inset-top) + 64px) 16px 0}
+#sheet{display:none;position:fixed;inset:0;background:#010604cc;z-index:10;padding:calc(env(safe-area-inset-top) + 64px) var(--r) 0 var(--l)}
 #sheet.on{display:block}
-#sheet form{background:var(--card);border-radius:26px;padding:22px 18px 12px;max-width:460px;margin:0 auto}
+#sheet form{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 18px 12px;max-width:460px;margin:0 auto}
 #sheet .muted{margin:6px 0 16px}
 #sheet .btn{margin-top:10px}
 
-/* live: always black, whatever the phone theme */
-#live{background:#000;color:#d6d6d6;padding-top:env(safe-area-inset-top)}
-#live .bar{display:flex;align-items:center;gap:10px;padding:12px 18px;color:#777;font-size:14px}
-.dot{width:8px;height:8px;border-radius:50%;background:#444}
-.dot.live{background:#c33}
-.dot.wait,.dot.held{background:#a80}
-#subs{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 14px}
+/* live */
+#live{background:#010705;padding-top:env(safe-area-inset-top)}
+.dot{width:7px;height:7px;border-radius:50%;background:#33463f;flex:none}
+.dot.live{background:#4f9c82}
+.dot.wait,.dot.held{background:#8a7f3c}
+#subs{flex:1;min-height:0;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:22px var(--r) 10px var(--l);-webkit-user-select:none;user-select:none;-webkit-mask-image:linear-gradient(#0000,#000 22px);mask-image:linear-gradient(#0000,#000 22px);scrollbar-width:none}
+#subs::-webkit-scrollbar{display:none}
+/* auto margin keeps short text at the bottom without breaking scrolling */
+#subsIn{margin-top:auto;position:relative}
+#sesText{position:relative}
 #subsIn,.transcript{font-weight:600;line-height:1.32;letter-spacing:-.01em;overflow-wrap:break-word}
 .w{border-radius:6px;padding:1px 0}
 .w.p{opacity:.6}
-.w.sel{background:#2f6bff;color:#fff;opacity:1;box-shadow:0 0 0 3px #2f6bff}
+.w.sel{background:var(--mint);color:var(--on);opacity:1;box-shadow:0 0 0 3px var(--mint)}
 .brk{display:block;height:.4em}
-#err{color:#e06c5a;font-size:14px;padding:0 18px 8px}
-.ctl{display:flex;gap:10px;padding:8px 14px calc(env(safe-area-inset-bottom) + 12px)}
-.ctl .btn{display:flex;align-items:center;justify-content:center;gap:9px;background:#161719;color:#b9bbc2;min-height:56px;font-size:17px}
-.ctl #holdBtn{flex:2}.ctl #stopBtn{flex:1}
-.ctl #holdBtn.held{background:#2450f0;color:#fff}
+#err{color:#d98a73;font-size:14px;padding:0 var(--r) 0 var(--l)}
+#err:empty{display:none}
+/* Controls are faint on purpose: they must not glow in a dark hall. */
+.foot{padding:6px var(--r) calc(env(safe-area-inset-bottom) + 8px) var(--l);color:#4d675c}
+.bar{display:flex;align-items:center;gap:9px;font-size:13px;min-height:26px}
+.ctl{display:flex;gap:10px;margin-top:6px}
+.ctl .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid #0a2019;color:#4d675c;min-height:46px;padding:0 18px;font-size:16px;font-weight:500}
+.ctl #holdBtn{flex:2}
+.ctl #holdBtn.held{color:#7d9f92;border-color:#143a2d}
+#nowBtn{display:none;position:absolute;right:var(--r);bottom:12px;border:1px solid var(--line);border-radius:50%;background:#06190fee;color:var(--dim);width:44px;height:44px;padding:0;align-items:center;justify-content:center;z-index:3}
+#nowBtn.on{display:flex}
+.subsBox{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 
-/* translation card */
-#card{display:none;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);background:#17181c;border:1px solid #2b2d34;border-radius:18px;padding:16px 16px 12px;z-index:5;box-shadow:0 12px 40px #000c}
-#card.on{display:block}
-#cWord{font-size:15px;color:#8d8d93}
-#cTr{font-size:26px;font-weight:700;color:#fff;margin:2px 0 6px;line-height:1.2}
-#cNote{font-size:14px;color:#c9a35a;margin-bottom:8px}
-#cSent{font-size:14px;color:#8d8d93;border-top:1px solid #2b2d34;padding-top:8px}
-#cSentTr{font-size:16px;color:#d6d6d6;margin-top:4px}
-#card .row{margin-top:10px}
-#card .btn.primary{background:#2f6bff}
-.transcript{font-size:19px;font-weight:500;color:var(--ink);padding:10px 20px calc(env(safe-area-inset-bottom) + 30px)}
+/* translation callout: sits on the word and scrolls with the text */
+#card{position:absolute;z-index:4;background:#0b2d22;border:1px solid #2c6853;border-radius:14px;padding:9px 14px;color:var(--ink);max-width:min(300px,100%);width:max-content;font-size:19px;font-weight:600;line-height:1.25;letter-spacing:0;box-shadow:0 8px 28px #000a;cursor:pointer}
+#card::after{content:"";position:absolute;left:var(--ax);width:12px;height:12px;margin-left:-6px;background:#0b2d22;border:solid #2c6853;border-width:0 1px 1px 0;bottom:-7px;transform:rotate(45deg)}
+#card.below::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+#card.free::after{display:none}
+#cMore{display:none}
+#card.big{width:min(560px,100%);max-width:100%;padding:14px 16px;overflow-y:auto}
+#card.big #cMore{display:block}
+#card.big #cTr{font-size:22px}
+#cNote{font-size:15px;font-weight:500;color:var(--note);margin-top:6px}
+#cNote:empty{display:none}
+#cSent{font-size:15px;font-weight:500;color:var(--dim);border-top:1px solid #1d4b3b;padding-top:10px;margin-top:10px}
+#cSentTr{font-size:17px;font-weight:500;margin-top:5px}
+.transcript{font-size:19px;font-weight:500;color:var(--ink);padding:14px var(--r) calc(env(safe-area-inset-bottom) + 60px) var(--l)}
+
+/* phone on its side */
+@media (orientation:landscape) and (max-height:520px){
+.head{min-height:46px}
+#histList{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+#histList h2,#histList .empty{grid-column:1/-1;margin-bottom:0}
+#histList .empty{padding:20px}
+.film{margin:0}
+.dock{display:flex;gap:10px;padding-top:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+.start{flex:1;min-height:56px;font-size:20px}
+.dockRow{flex:1.6;margin:0}
+.dk{flex-direction:row;min-height:56px;gap:8px}
+#sheet{padding-top:10px}
+#sheet form{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;max-width:560px}
+#sheet h2,#sheet input{grid-column:1/-1}
+#sheet h2{margin-bottom:10px}
+#shHint{display:none}
+.foot{display:flex;align-items:center;gap:16px;padding-top:2px;padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 8px))}
+.foot .bar{flex:1;min-width:0}
+.foot #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{margin:0}
+.ctl .btn,.ctl #holdBtn{flex:none;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -132,16 +166,21 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 
 <!-- LIVE -->
 <div id="live" class="view">
-  <div class="bar"><span class="dot" id="dot"></span><span id="status" class="grow">подключение…</span><span id="timer">0:00</span></div>
+  <div class="subsBox">
+    <div id="subs"><div id="subsIn"><span id="done"></span><span id="tail"></span></div></div>
+    <button id="nowBtn" aria-label="К текущему тексту"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+  </div>
   <div id="err"></div>
-  <div id="subs"><div id="subsIn"></div></div>
-  <div class="ctl"><button class="btn" id="holdBtn"></button><button class="btn" id="stopBtn">Стоп</button></div>
+  <div class="foot">
+    <div class="bar"><span class="dot" id="dot"></span><span id="status" class="grow">подключение…</span><span id="timer">0:00</span></div>
+    <div class="ctl"><button class="btn" id="holdBtn"></button><button class="btn" id="stopBtn">Стоп</button></div>
+  </div>
 </div>
 
 <!-- SESSION -->
 <div id="session" class="view">
   <div class="head"><button class="btn ghost" data-go="home">‹ Назад</button><h2 class="grow" id="sesTitle"></h2><button class="btn ghost" id="delBtn">Удалить</button></div>
-  <div class="scroll"><div class="item muted" id="sesMeta"></div><div style="padding:14px 20px 4px"><button class="btn primary wide" id="contBtn">Продолжить этот фильм</button><button class="btn ghost wide" id="renBtn">Переименовать</button></div><div class="transcript" id="sesText"></div></div>
+  <div class="scroll"><div class="item muted" id="sesMeta"></div><div style="padding:14px var(--r) 4px var(--l)"><button class="btn primary wide" id="contBtn">Продолжить этот фильм</button><button class="btn ghost wide" id="renBtn">Переименовать</button></div><div class="transcript" id="sesText"></div></div>
 </div>
 
 <!-- WORDS -->
@@ -170,12 +209,8 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
   </div>
 </div>
 
-<!-- TRANSLATION CARD -->
-<div id="card">
-  <div id="cWord"></div><div id="cTr"></div><div id="cNote"></div>
-  <div id="cSent"></div><div id="cSentTr"></div>
-  <div class="row"><button class="btn primary grow" id="resumeBtn">Продолжить</button></div>
-</div>
+<!-- TRANSLATION CALLOUT: moved next to the tapped word -->
+<div id="card" role="button" aria-live="polite" hidden><div id="cTr"></div><div id="cMore"><div id="cNote"></div><div id="cSent"></div><div id="cSentTr"></div></div></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -223,7 +258,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 const fields = { sEngine: ['engine', 'soniox'], sSoniox: ['soniox', ''], sEleven: ['eleven', ''], sClaude: ['claude', ''], sLang: ['lang', 'en'], sSize: ['size', '30'], sDim: ['dim', '#a8a8a8'] };
 function loadSettings() { for (const id in fields) $('#' + id).value = cfg.get(...fields[id]); $('#sSizeV').textContent = $('#sSize').value; }
 for (const id in fields) $('#' + id).addEventListener('input', e => { cfg.set(fields[id][0], e.target.value.trim()); $('#sSizeV').textContent = $('#sSize').value; applyLook(); });
-function applyLook() { const s = $('#subsIn'); s.style.fontSize = cfg.get('size', '30') + 'px'; s.style.color = cfg.get('dim', '#a8a8a8'); }
+const TONE = { '#e6e6e6': '#e2f3ec', '#a8a8a8': '#a2c0b5', '#6e6e6e': '#627a70' }; // saved setting -> colour in this theme
+function applyLook() { const s = $('#subsIn'); s.style.fontSize = cfg.get('size', '30') + 'px'; s.style.color = TONE[cfg.get('dim', '#a8a8a8')] || TONE['#a8a8a8']; }
 applyLook();
 
 /* ---------- audio capture: mic -> 16-bit PCM chunks ---------- */
@@ -344,7 +380,7 @@ function elevenEngine(rate, title, cb) {
 
 /* ---------- live session ---------- */
 let ses = null, engine = null, full = '', partial = '', shown = '', dirty = false, timers = [], wake = null;
-let frozen = false;            // a word is open: the screen stands still, recording goes on
+let follow = true;             // the text sticks to the newest line; off while a word is open or the user has scrolled up
 let held = false;              // "Пауза": nothing is recorded or sent
 let rate = 48000, gen = 0;     // gen: ignore late messages from a connection that was already closed
 let runStart = 0, baseDur = 0; // recorded time, without pauses
@@ -388,8 +424,8 @@ async function startLive(existing, title = '') {
   if (!hasKey()) return;
   const eng = cfg.get('engine', 'soniox');
   const prev = existing ? existing.text.replace(/\s+$/, '') : '';
-  full = prev ? prev + '\n' : ''; partial = ''; frozen = held = false; $('#err').textContent = '';
-  setStatus('wait'); go('live'); renderLive();
+  full = prev ? prev + '\n' : ''; partial = ''; held = false; resetLive(); $('#err').textContent = '';
+  setStatus('wait'); go('live'); toNow();
   try { rate = await startAudio(buf => { if (!held && engine) engine.send(buf); }); }
   catch (e) { go('home'); return alert('Нет доступа к микрофону: ' + e.message); }
   ses = existing ? { ...existing, engine: eng } : { id: Date.now(), title: title || NO_NAME, start: Date.now(), end: Date.now(), engine: eng, text: '', dur: 0 };
@@ -400,7 +436,7 @@ async function startLive(existing, title = '') {
 function connect() {
   const my = ++gen, mine = f => (...a) => { if (my === gen) f(...a); };
   engine = (ses.engine === 'eleven' ? elevenEngine : sonioxEngine)(rate, ses.title === NO_NAME ? '' : ses.title, {
-    update: mine((fin, non) => { if (fin || non !== partial) dirty = true; full += fin; partial = non; if (!frozen) renderLive(); }),
+    update: mine((fin, non) => { if (fin || non !== partial) dirty = true; full += fin; partial = non; renderLive(); }),
     status: mine(setStatus),
     error: mine((msg, fatal) => { $('#err').textContent = msg; if (fatal) setStatus('off'); }),
   });
@@ -417,10 +453,10 @@ $('#holdBtn').onclick = async () => {
   if (!ses) return;
   if (!held) {
     baseDur = elapsed(); held = true; disconnect(); audio?.ctx.suspend();
-    if (!frozen) renderLive();
+    renderLive();
     setStatus('held'); await saveSession();
   } else {
-    held = false; runStart = Date.now(); hideCard(); frozen = false; renderLive();
+    held = false; runStart = Date.now(); hideCard(); toNow();
     setStatus('wait'); audio?.ctx.resume(); connect();
   }
 };
@@ -434,7 +470,7 @@ const ICON = { pause: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidd
 function drawStatus() {
   $('#dot').className = 'dot ' + (conn === 'off' ? '' : conn);
   $('#status').textContent = conn === 'held' ? 'на паузе, звук не пишется' : conn === 'wait' ? 'подключение…' : conn === 'off' ? 'остановлено'
-    : (frozen ? 'запись идёт' : 'слушаю') + (ses ? ' · ' + engName(ses.engine) : '');
+    : 'слушаю' + (ses ? ' · ' + engName(ses.engine) : '');
   const h = conn === 'held';
   $('#holdBtn').classList.toggle('held', h); $('#holdBtn').innerHTML = h ? ICON.play + 'Продолжить' : ICON.pause + 'Пауза';
 }
@@ -456,26 +492,53 @@ $('#stopBtn').onclick = async () => {
 };
 
 /* ---------- rendering words ---------- */
-// Turns text into tappable word spans. `offset` is the position of `text` inside the whole transcript.
-function wordsHTML(text, offset, cls) {
+// Turns text into tappable word spans. `offset` is the position of `text` inside the whole transcript;
+// words that end after `dimFrom` are still being spoken and may change.
+function wordsHTML(text, offset, dimFrom = Infinity) {
   let out = '', pos = offset;
   for (const part of text.split(/(\s+)/)) {
     if (!part) continue;
     if (/^\s+$/.test(part)) out += part.includes('\n') ? '<span class="brk"></span>' : ' ';
-    else out += `<span class="w${cls}" data-p="${pos}">${esc(part)}</span>`;
+    else out += `<span class="w${pos + part.length > dimFrom ? ' p' : ''}" data-p="${pos}">${esc(part)}</span>`;
     pos += part.length;
   }
   return out;
 }
-const TAIL = 600;
+// The whole film stays on the page: finished words are added once to #done, only #tail is redrawn.
+let doneLen = 0;
+function resetLive() { hideCard(); doneLen = 0; $('#done').innerHTML = $('#tail').innerHTML = ''; }
 function renderLive() {
   shown = full + partial;
-  let from = Math.max(0, shown.length - TAIL);
-  if (from) { const sp = shown.indexOf(' ', from); from = sp < 0 ? from : sp + 1; }
-  // Finished lines are bright; only the line still being spoken is dim.
-  const edge = Math.max(from, full.length, shown.lastIndexOf('\n') + 1);
-  $('#subsIn').innerHTML = wordsHTML(shown.slice(from, edge), from, '') + wordsHTML(shown.slice(edge), edge, ' p');
+  const solid = full.search(/\S*$/); // keep a word that may still get its ending in the tail
+  if (solid > doneLen) { $('#done').insertAdjacentHTML('beforeend', wordsHTML(full.slice(doneLen, solid), doneLen)); doneLen = solid; }
+  $('#tail').innerHTML = wordsHTML(shown.slice(doneLen), doneLen, Math.max(full.length, shown.lastIndexOf('\n') + 1));
+  if (sel?.live) reselect();
+  if (follow && !touching) stick();
 }
+const subs = $('#subs');
+let touching = false, openedAt = 0;
+const stick = () => { subs.scrollTop = subs.scrollHeight; };
+function setFollow(on) {
+  if (on !== follow) {
+    // Short text is pushed to the bottom; pin it where it is so that new lines do not move it while reading.
+    const box = $('#subsIn');
+    box.style.marginTop = on ? '' : box.offsetTop - parseFloat(getComputedStyle(subs).paddingTop) + 'px';
+    follow = on;
+  }
+  $('#nowBtn').classList.toggle('on', !on);
+}
+function toNow() { setFollow(true); renderLive(); stick(); }
+$('#nowBtn').onclick = () => { hideCard(); toNow(); };
+subs.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+for (const ev of ['touchend', 'touchcancel']) subs.addEventListener(ev, () => { touching = false; }, { passive: true });
+subs.addEventListener('scroll', () => {
+  const atEnd = subs.scrollHeight - subs.scrollTop - subs.clientHeight < 30;
+  if (follow) { if (!atEnd && touching) setFollow(false); }
+  // Back at the end by hand: new lines pop up again. A word opened near the end must not trigger this by itself.
+  else if (atEnd && (!sel || Math.abs(subs.scrollTop - openedAt) > 40)) setFollow(true);
+}, { passive: true });
+subs.addEventListener('wheel', e => { if (e.deltaY < 0 && subs.scrollTop > 0) setFollow(false); }, { passive: true });
+addEventListener('resize', () => { if (ses && follow) stick(); if (sel) place(true); });
 function sentenceAt(text, pos) {
   text = text.replace(/([,;:])\n/g, '$1 '); // a line break after a comma is only for looks
   const before = text.slice(0, pos), after = text.slice(pos);
@@ -486,38 +549,87 @@ function sentenceAt(text, pos) {
 }
 
 /* ---------- tap to translate ---------- */
-let cardCtx = null;
-function onWordTap(e, text, sessionId) {
-  const w = e.target.closest('.w'); if (!w) return;
-  document.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel'));
-  w.classList.add('sel');
-  const word = w.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+const card = $('#card'), seen = new Map();
+let sel = null; // the open word: { el, pos, word, live, scroller, root, dy }
+function onWordTap(el, text, sessionId, live) {
+  const word = el.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
   if (!word) return;
-  const sentence = sentenceAt(text, +w.dataset.p);
-  showCard(word, sentence, sessionId);
+  hideCard();
+  const root = live ? $('#subsIn') : $('#sesText');
+  sel = { el, pos: +el.dataset.p, raw: el.textContent, live, root, scroller: live ? subs : root.parentElement };
+  el.classList.add('sel');
+  if (live) { openedAt = subs.scrollTop; setFollow(false); }
+  showCard(word, sentenceAt(text, sel.pos), sessionId);
 }
-$('#subs').addEventListener('click', e => {
-  if (!e.target.closest('.w')) return;
-  if (!frozen) { frozen = true; drawStatus(); }
-  onWordTap(e, shown, ses?.id);
+$('#live').addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  if (card.contains(e.target)) return growCard();
+  const w = e.target.closest('.w');
+  if (w && !w.classList.contains('sel')) return onWordTap(w, shown, ses?.id, true);
+  hideCard(); toNow(); // empty space: close and return to what is being said now
 });
-$('#sesText').addEventListener('click', e => onWordTap(e, openSes?.text || '', openSes?.id));
+$('#session').addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  if (card.contains(e.target)) return growCard();
+  const w = e.target.closest('.w');
+  if (w && !w.classList.contains('sel')) return onWordTap(w, openSes?.text || '', openSes?.id, false);
+  hideCard();
+});
+function growCard() { card.classList.toggle('big'); place(true); }
 
 async function showCard(word, sentence, sessionId) {
-  const my = cardCtx = {};
-  $('#cWord').textContent = word; $('#cTr').textContent = '…'; $('#cNote').textContent = '';
-  $('#cSent').textContent = sentence; $('#cSentTr').textContent = '';
-  $('#resumeBtn').textContent = ses && !held ? 'Дальше' : 'Закрыть';
-  $('#card').classList.add('on');
+  const mine = sel;
+  $('#cTr').textContent = '…'; $('#cNote').textContent = ''; $('#cSent').textContent = sentence; $('#cSentTr').textContent = '';
+  card.classList.remove('big'); card.hidden = false; sel.root.append(card); place(true);
+  const id = word + '|' + sentence;
   try {
-    const r = await translate(word, sentence);
-    if (cardCtx !== my) return;
+    const known = seen.get(id), r = known || await translate(word, sentence);
+    if (!known) {
+      seen.set(id, r);
+      await put('words', { id: Date.now(), sessionId: sessionId || 0, word, sentence, tr: r.word || '', note: r.note || '', phraseTr: r.phrase || '', ts: Date.now() });
+    }
+    if (sel !== mine) return;
     $('#cTr').textContent = r.word || '—'; $('#cNote').textContent = r.note || ''; $('#cSentTr').textContent = r.phrase || '';
-    await put('words', { id: Date.now(), sessionId: sessionId || 0, word, sentence, tr: r.word || '', note: r.note || '', phraseTr: r.phrase || '', ts: Date.now() });
-  } catch (err) { if (cardCtx === my) { $('#cTr').textContent = 'Не удалось перевести'; $('#cNote').textContent = err.message; } }
+  } catch (err) { if (sel !== mine) return; $('#cTr').textContent = 'Не удалось перевести'; $('#cNote').textContent = err.message; }
+  place(true);
 }
-function hideCard() { cardCtx = null; $('#card').classList.remove('on'); document.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel')); }
-$('#resumeBtn').onclick = () => { hideCard(); if (ses) { frozen = false; drawStatus(); renderLive(); } };
+// Puts the callout above the word, or below it when there is no room. Without `fresh` it keeps its side and only follows the word.
+function place(fresh) {
+  if (!sel) return;
+  let r = sel.el.getClientRects()[0]; if (!r) return;
+  let box = sel.root.getBoundingClientRect(), cs = getComputedStyle(sel.root), view = sel.scroller.getBoundingClientRect();
+  const left = box.left + parseFloat(cs.paddingLeft), right = box.right - parseFloat(cs.paddingRight);
+  card.style.maxHeight = card.classList.contains('big') ? view.height - 30 + 'px' : '';
+  card.style.left = left - box.left + 'px'; // measure at full width, not squeezed against the edge
+  if (card.classList.contains('big')) card.style.width = Math.min(560, right - left) + 'px'; else card.style.width = '';
+  const h = card.offsetHeight, w = card.offsetWidth, gap = 11, ceil = view.top + 22; // the top edge of the text fades out
+  if (fresh) {
+    // A wide card may need more room above the word: slide the text down a little if that is enough.
+    const need = h + gap - (r.top - ceil);
+    if (need > 0 && view.bottom - r.bottom - gap < h && sel.scroller.scrollTop >= need && r.bottom + need < view.bottom) {
+      sel.scroller.scrollTop -= Math.ceil(need); openedAt = sel.scroller.scrollTop;
+      r = sel.el.getClientRects()[0]; box = sel.root.getBoundingClientRect();
+    }
+    const above = r.top - ceil - gap >= h, below = view.bottom - r.bottom - gap >= h;
+    const top = above ? r.top - gap - h : below ? r.bottom + gap : Math.max(ceil, view.bottom - h - 6);
+    sel.dy = top - r.top;
+    card.classList.toggle('below', !above && below); card.classList.toggle('free', !above && !below);
+  }
+  const mid = r.left + r.width / 2, x = Math.max(left, Math.min(right - w, mid - w / 2));
+  card.style.left = x - box.left + 'px'; card.style.top = r.top + sel.dy - box.top + 'px';
+  card.style.setProperty('--ax', Math.max(18, Math.min(w - 18, mid - x)) + 'px');
+}
+// The tail is redrawn while speech goes on, so find the open word again.
+function reselect() {
+  if (!sel.el.isConnected) {
+    const near = [...$('#done').querySelectorAll('.w')].slice(-400).concat([...$('#tail').querySelectorAll('.w')]).filter(x => x.textContent === sel.raw)
+      .sort((a, b) => Math.abs(a.dataset.p - sel.pos) - Math.abs(b.dataset.p - sel.pos))[0];
+    if (!near || Math.abs(near.dataset.p - sel.pos) > 60) return;
+    sel.el = near; sel.pos = +near.dataset.p; near.classList.add('sel');
+  }
+  place(false);
+}
+function hideCard() { sel?.el.classList.remove('sel'); sel = null; card.hidden = true; document.body.append(card); }
 
 const SYSTEM = `Ты помогаешь русскоязычному зрителю понимать фильмы на иностранном языке. Тебе дают слово и фразу из живых субтитров (распознано на слух, возможны ошибки распознавания). Переведи слово так, как оно значит именно в этой фразе.
 Ответь только JSON, без пояснений и без markdown:
@@ -559,7 +671,7 @@ $('#histList').addEventListener('click', async e => {
   const ws = (await all('words')).filter(w => w.sessionId === s.id);
   $('#sesTitle').textContent = s.title;
   $('#sesMeta').textContent = `${fmtDate(s.end)} · слов переведено: ${ws.length} · тапни любое слово для перевода`;
-  $('#sesText').innerHTML = wordsHTML(s.text, 0, '');
+  $('#sesText').innerHTML = wordsHTML(s.text, 0);
   go('session');
 });
 $('#delBtn').onclick = async () => {
