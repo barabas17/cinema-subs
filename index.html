@@ -82,8 +82,9 @@ label{display:block;font-size:14px;color:var(--dim);margin:18px 0 6px}
 #sesText{position:relative}
 #subsIn,.transcript{font-weight:600;line-height:1.32;letter-spacing:-.01em;overflow-wrap:break-word}
 .w{border-radius:6px;padding:1px 0}
-.w.p{opacity:.6}
-.w.sel{background:var(--mint);color:var(--on);opacity:1;box-shadow:0 0 0 3px var(--mint)}
+/* the line being spoken now: 40% larger and brighter than the finished ones */
+.now{display:block;font-size:1.4em;line-height:1.2;color:var(--now)}
+.w.sel{background:var(--mint);color:var(--on);box-shadow:0 0 0 3px var(--mint)}
 .brk{display:block;height:.4em}
 #err{color:#d98a73;font-size:14px;padding:0 var(--r) 0 var(--l)}
 #err:empty{display:none}
@@ -258,8 +259,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 const fields = { sEngine: ['engine', 'soniox'], sSoniox: ['soniox', ''], sEleven: ['eleven', ''], sClaude: ['claude', ''], sLang: ['lang', 'en'], sSize: ['size', '30'], sDim: ['dim', '#a8a8a8'] };
 function loadSettings() { for (const id in fields) $('#' + id).value = cfg.get(...fields[id]); $('#sSizeV').textContent = $('#sSize').value; }
 for (const id in fields) $('#' + id).addEventListener('input', e => { cfg.set(fields[id][0], e.target.value.trim()); $('#sSizeV').textContent = $('#sSize').value; applyLook(); });
-const TONE = { '#e6e6e6': '#e2f3ec', '#a8a8a8': '#a2c0b5', '#6e6e6e': '#627a70' }; // saved setting -> colour in this theme
-function applyLook() { const s = $('#subsIn'); s.style.fontSize = cfg.get('size', '30') + 'px'; s.style.color = TONE[cfg.get('dim', '#a8a8a8')] || TONE['#a8a8a8']; }
+const TONE = { '#e6e6e6': ['#eefaf5', '#9fb8ae'], '#a8a8a8': ['#b0cdc2', '#70887e'], '#6e6e6e': ['#70897f', '#475a52'] }; // saved setting -> [line spoken now, finished lines]
+function applyLook() { const s = $('#subsIn'); s.style.fontSize = cfg.get('size', '30') + 'px'; const [now, past] = TONE[cfg.get('dim', '#a8a8a8')] || TONE['#a8a8a8']; s.style.color = past; s.style.setProperty('--now', now); }
 applyLook();
 
 /* ---------- audio capture: mic -> 16-bit PCM chunks ---------- */
@@ -288,7 +289,7 @@ function stopAudio() { if (!audio) return; audio.stream.getTracks().forEach(t =>
 /* ---------- engines ---------- */
 // cb: update(finalText, partialText), status(s), error(msg, fatal)
 function sonioxEngine(rate, title, cb) {
-  let ws, stopped = false;
+  let ws, stopped = false, line = '';
   const key = cfg.get('soniox', '');
   const conf = { model: 'stt-rt-v6', audio_format: 'pcm_s16le', sample_rate: rate, num_channels: 1, enable_endpoint_detection: true };
   const lang = cfg.get('lang', 'en'); if (lang) conf.language_hints = [lang];
@@ -310,7 +311,8 @@ function sonioxEngine(rate, title, cb) {
         const x = /^<\w+>$/.test(t.text) ? '\n' : t.text;
         if (t.is_final) fin += x; else non += x;
       }
-      cb.update(fin, non);
+      fin = toLines(fin, line); line = (line + fin).split('\n').pop();
+      cb.update(fin, toLines(non, line));
     };
     ws.onclose = () => { if (!stopped) { cb.status('wait'); setTimeout(open, 1200); } };
   }
@@ -323,12 +325,16 @@ function sonioxEngine(rate, title, cb) {
 
 // ElevenLabs closes a phrase only on silence, which films rarely have, so one "phrase" can grow to a hundred words.
 // Asking it to commit sooner cuts words in half. The text is split into short lines here instead.
-function toLines(text) {
-  let out = '', n = 0;
-  for (const w of text.trim().split(/\s+/)) {
-    out += (n ? ' ' : out ? '\n' : '') + w; n++;
-    const end = /[.?!…]["'”’)]*$/.test(w) && !/^(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\.$/i.test(w);
-    if ((end && n >= 3) || (n >= 9 && /[,;:]["'”’]*$/.test(w))) n = 0;
+// Only turns spaces into line breaks, so positions in the text stay the same. `line` is what the current line already holds.
+function toLines(text, line = '') {
+  let out = '';
+  for (const part of text.split(/(\s+)/)) {
+    if (/^\s+$/.test(part)) {
+      const words = line.trim().split(/\s+/), w = words.at(-1), n = words.length;
+      const end = /[.?!…]["'”’)]*$/.test(w) && !/^(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\.$/i.test(w);
+      if (part.includes('\n') || (end && n >= 3) || (n >= 9 && /[,;:]["'”’]*$/.test(w))) { out += '\n'; line = ''; continue; }
+    }
+    out += part; line += part;
   }
   return out;
 }
@@ -355,8 +361,8 @@ function elevenEngine(rate, title, cb) {
     ws.onopen = () => cb.status('live');
     ws.onmessage = e => {
       const m = JSON.parse(e.data), t = m.message_type;
-      if (t === 'partial_transcript') { last = m.text ? toLines(m.text) : ''; cb.update('', last); }
-      else if (t === 'committed_transcript' || t === 'committed_transcript_with_timestamps') { last = ''; cb.update(m.text?.trim() ? toLines(m.text) + '\n' : '', ''); }
+      if (t === 'partial_transcript') { last = m.text ? toLines(m.text.trim()) : ''; cb.update('', last); }
+      else if (t === 'committed_transcript' || t === 'committed_transcript_with_timestamps') { last = ''; cb.update(m.text?.trim() ? toLines(m.text.trim()) + '\n' : '', ''); }
       else if (m.error) {
         const fatal = ['auth_error', 'quota_exceeded', 'unaccepted_terms', 'invalid_request'].includes(t);
         if (fatal) stopped = true;
@@ -492,26 +498,32 @@ $('#stopBtn').onclick = async () => {
 };
 
 /* ---------- rendering words ---------- */
-// Turns text into tappable word spans. `offset` is the position of `text` inside the whole transcript;
-// words that end after `dimFrom` are still being spoken and may change.
-function wordsHTML(text, offset, dimFrom = Infinity) {
+// Turns text into tappable word spans. `offset` is the position of `text` inside the whole transcript.
+function wordsHTML(text, offset) {
   let out = '', pos = offset;
   for (const part of text.split(/(\s+)/)) {
     if (!part) continue;
     if (/^\s+$/.test(part)) out += part.includes('\n') ? '<span class="brk"></span>' : ' ';
-    else out += `<span class="w${pos + part.length > dimFrom ? ' p' : ''}" data-p="${pos}">${esc(part)}</span>`;
+    else out += `<span class="w" data-p="${pos}">${esc(part)}</span>`;
     pos += part.length;
   }
   return out;
 }
-// The whole film stays on the page: finished words are added once to #done, only #tail is redrawn.
-let doneLen = 0;
-function resetLive() { hideCard(); doneLen = 0; $('#done').innerHTML = $('#tail').innerHTML = ''; }
+// The whole film stays on the page: finished lines are added once to #done, only #tail is redrawn.
+let doneLen = 0, pinned = -1; // pinned: start of the large line that must keep its size while the text stands still
+function resetLive() { hideCard(); doneLen = 0; pinned = -1; $('#done').innerHTML = $('#tail').innerHTML = ''; }
 function renderLive() {
   shown = full + partial;
-  const solid = full.search(/\S*$/); // keep a word that may still get its ending in the tail
+  const now = Math.max(doneLen, shown.trimEnd().lastIndexOf('\n') + 1); // the last line stays large until the next one starts
+  const solid = Math.min(pinned >= 0 ? pinned : now, full.lastIndexOf('\n') + 1);
   if (solid > doneLen) { $('#done').insertAdjacentHTML('beforeend', wordsHTML(full.slice(doneLen, solid), doneLen)); doneLen = solid; }
-  $('#tail').innerHTML = wordsHTML(shown.slice(doneLen), doneLen, Math.max(full.length, shown.lastIndexOf('\n') + 1));
+  let html = '', pos = doneLen;
+  for (const line of shown.slice(doneLen).split(/(?<=\n)/)) {
+    const h = wordsHTML(line, pos);
+    html += pos === now || pos === pinned ? `<span class="now">${h}</span>` : h;
+    pos += line.length;
+  }
+  $('#tail').innerHTML = html;
   if (sel?.live) reselect();
   if (follow && !touching) stick();
 }
@@ -524,6 +536,7 @@ function setFollow(on) {
     const box = $('#subsIn');
     box.style.marginTop = on ? '' : box.offsetTop - parseFloat(getComputedStyle(subs).paddingTop) + 'px';
     follow = on;
+    pinned = on ? -1 : Math.max(doneLen, shown.trimEnd().lastIndexOf('\n') + 1);
   }
   $('#nowBtn').classList.toggle('on', !on);
 }
